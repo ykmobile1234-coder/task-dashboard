@@ -1,0 +1,37 @@
+export type FunnyTheme = 'bomb' | 'water' | 'volcano' | 'dino' | 'rocket' | 'levelup';
+
+export type TaskMode = 'deadline' | 'practice';
+
+export type UrgencyStage = 'calm' | 'warning' | 'critical' | 'overdue' | 'completed';
+
+export type TaskStatus = 'queued' | 'ongoing' | 'done';
+
+export interface Task {
+  id: string;
+  title: string;
+  emoji: string;
+  theme: FunnyTheme;
+  mode: TaskMode; // 'deadline' = finish before time runs out; 'practice' = spend at least X min
+  stars: number;
+  durationSeconds: number; // Planned countdown length; only ticks while status === 'ongoing'
+  targetClockMs?: number; // Optional fixed clock deadline chosen by parent
+  status: TaskStatus;
+  startedAt?: number; // Epoch ms when started as the single ongoing task
+  deadline?: number; // Epoch ms when ongoing timer ends
+  completedAt?: number;
+}
+
+export interface Reward {
+  id: string;
+  title: string;
+  emoji: string;
+  cost: number;
+  redeemedCount: number;
+}
+
+export interface AppSettings {
+  parentLockEnabled: boolean;
+  parentPin: string;
+  soundEnabled: boolean;
+  kidName: string;
+}
