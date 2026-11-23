@@ -15,7 +15,14 @@ import {
 } from './data/themes';
 import type { AppSettings, DailyHistoryMap, Reward, Task, TaskMode } from './types';
 import { useWakeLock } from './hooks/useWakeLock';
-import { buildDailyRecord, getLocalDateKey, resetTasksForNewDay } from './utils/date';
+import {
+  buildDailyRecord,
+  getLocalDateKey,
+  getTaskRewardKeys,
+  hasEarnedStarToday,
+  mergeRewardedKeys,
+  resetTasksForNewDay,
+} from './utils/date';
 import { playCelebrate, playFunnyAlert, playLevelUp, playRewardClaim, playTap } from './utils/sounds';
 import { getTaskTimeStatus } from './utils/time';
 
@@ -49,6 +56,7 @@ function loadInitialDailyState(): {
   tasks: Task[];
   history: DailyHistoryMap;
   dateKey: string;
+  todayRewardedKeys: string[];
 } {
   const todayKey = getLocalDateKey();
   const savedTasks = loadJson(STORAGE_KEYS.tasks, () => createDemoTasks());
@@ -56,7 +64,11 @@ function loadInitialDailyState(): {
   const savedDateKey = loadJson<string | null>(STORAGE_KEYS.lastDate, () => null);
 
   if (savedDateKey && savedDateKey !== todayKey) {
-    const prevRecord = buildDailyRecord(savedDateKey, savedTasks);
+    const prevRecord = buildDailyRecord(
+      savedDateKey,
+      savedTasks,
+      savedHistory[savedDateKey]?.rewardedTaskKeys
+    );
     const nextHistory: DailyHistoryMap = { ...savedHistory };
     if (prevRecord.completedTasks.length > 0 || !nextHistory[savedDateKey]) {
       nextHistory[savedDateKey] = prevRecord;
@@ -65,10 +77,24 @@ function loadInitialDailyState(): {
       tasks: resetTasksForNewDay(savedTasks),
       history: nextHistory,
       dateKey: todayKey,
+      todayRewardedKeys: savedHistory[todayKey]?.rewardedTaskKeys ?? [],
     };
   }
 
-  return { tasks: savedTasks, history: savedHistory, dateKey: todayKey };
+  const doneKeysToday = savedTasks
+    .filter((t) => t.status === 'done')
+    .flatMap((t) => getTaskRewardKeys(t));
+  const todayRewardedKeys = mergeRewardedKeys(
+    savedHistory[todayKey]?.rewardedTaskKeys,
+    doneKeysToday
+  );
+
+  return {
+    tasks: savedTasks,
+    history: savedHistory,
+    dateKey: todayKey,
+    todayRewardedKeys,
+  };
 }
 
 export default function App() {
@@ -76,6 +102,9 @@ export default function App() {
   const [tasks, setTasks] = useState<Task[]>(initialDaily.tasks);
   const [dailyHistory, setDailyHistory] = useState<DailyHistoryMap>(initialDaily.history);
   const [activeDateKey, setActiveDateKey] = useState<string>(initialDaily.dateKey);
+  const [todayRewardedKeys, setTodayRewardedKeys] = useState<string[]>(
+    initialDaily.todayRewardedKeys
+  );
   const [stars, setStars] = useState<number>(() => loadJson(STORAGE_KEYS.stars, () => 6));
   const [rewards, setRewards] = useState<Reward[]>(() =>
     loadJson(STORAGE_KEYS.rewards, () => INITIAL_REWARDS)
@@ -104,6 +133,7 @@ export default function App() {
   const alertedStagesRef = useRef<Record<string, string>>({});
   const tasksRef = useRef<Task[]>(tasks);
   const activeDateKeyRef = useRef<string>(activeDateKey);
+  const todayRewardedKeysRef = useRef<string[]>(todayRewardedKeys);
 
   // Drag-and-drop reordering for Today's Tasks (works on iPad touch + desktop mouse)
   const [draggingTaskId, setDraggingTaskId] = useState<string | null>(null);
@@ -128,6 +158,10 @@ export default function App() {
   }, [activeDateKey]);
 
   useEffect(() => {
+    todayRewardedKeysRef.current = todayRewardedKeys;
+  }, [todayRewardedKeys]);
+
+  useEffect(() => {
     return () => {
       dragCleanupRef.current?.();
     };
@@ -144,9 +178,9 @@ export default function App() {
   const liveHistory = useMemo<DailyHistoryMap>(
     () => ({
       ...dailyHistory,
-      [activeDateKey]: buildDailyRecord(activeDateKey, tasks),
+      [activeDateKey]: buildDailyRecord(activeDateKey, tasks, todayRewardedKeys),
     }),
-    [dailyHistory, activeDateKey, tasks]
+    [dailyHistory, activeDateKey, tasks, todayRewardedKeys]
   );
 
   // Keep the iPad screen awake while a task timer is actively running
@@ -189,9 +223,14 @@ export default function App() {
       const currentKey = getLocalDateKey(now);
       const prevKey = activeDateKeyRef.current;
       if (currentKey !== prevKey) {
-        const prevSnapshot = buildDailyRecord(prevKey, tasksRef.current);
+        const prevSnapshot = buildDailyRecord(
+          prevKey,
+          tasksRef.current,
+          todayRewardedKeysRef.current
+        );
         setDailyHistory((prev) => ({ ...prev, [prevKey]: prevSnapshot }));
         setTasks((prev) => resetTasksForNewDay(prev));
+        setTodayRewardedKeys([]);
         setActiveDateKey(currentKey);
         setViewingTaskId(null);
       }
@@ -300,6 +339,7 @@ export default function App() {
 
   const handleToggleComplete = (task: Task) => {
     if (task.status !== 'done') {
+      const alreadyEarned = hasEarnedStarToday(todayRewardedKeys, task);
       setTasks((prev) =>
         prev.map((t) =>
           t.id === task.id
@@ -313,13 +353,19 @@ export default function App() {
             : t
         )
       );
-      setStars((s) => s + 1);
       setViewingTaskId(null);
-      playCelebrate(settings.soundEnabled);
-      launchConfetti();
-      showToast(`🎉 "${task.title}" done! (+1 ⭐)`);
+
+      if (!alreadyEarned) {
+        setStars((s) => s + 1);
+        setTodayRewardedKeys((prev) => mergeRewardedKeys(prev, getTaskRewardKeys(task)));
+        playCelebrate(settings.soundEnabled);
+        launchConfetti();
+        showToast(`🎉 "${task.title}" done! (+1 ⭐)`);
+      } else {
+        playTap(settings.soundEnabled);
+        showToast(`✓ "${task.title}" done! (Today's ⭐ already earned)`);
+      }
     } else {
-      setStars((s) => Math.max(0, s - 1));
       playTap(settings.soundEnabled);
       if (!ongoingTask) {
         startAsOnlyOngoing(task);
@@ -587,6 +633,7 @@ export default function App() {
           nowMs={nowMs}
           soundEnabled={settings.soundEnabled}
           canEdit={canManage}
+          alreadyRewardedToday={hasEarnedStarToday(todayRewardedKeys, viewingTask)}
           onBack={() => {
             playTap(settings.soundEnabled);
             setViewingTaskId(null);

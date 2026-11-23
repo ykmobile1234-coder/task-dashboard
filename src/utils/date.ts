@@ -36,7 +36,33 @@ export function formatTimeOfDay(epochMs: number): string {
   });
 }
 
-export function buildDailyRecord(dateKey: string, tasks: Task[]): DailyProgressRecord {
+export function getTaskRewardKeys(task: Pick<Task, 'id' | 'title'>): string[] {
+  const keys = [`id:${task.id}`];
+  const normalizedTitle = task.title.trim().toLowerCase();
+  if (normalizedTitle) {
+    keys.push(`title:${normalizedTitle}`);
+  }
+  return keys;
+}
+
+export function hasEarnedStarToday(
+  rewardedTaskKeys: string[] | undefined,
+  task: Pick<Task, 'id' | 'title'>
+): boolean {
+  if (!rewardedTaskKeys || rewardedTaskKeys.length === 0) return false;
+  const set = new Set(rewardedTaskKeys);
+  return getTaskRewardKeys(task).some((k) => set.has(k));
+}
+
+export function mergeRewardedKeys(existing: string[] | undefined, extra: string[]): string[] {
+  return Array.from(new Set([...(existing ?? []), ...extra]));
+}
+
+export function buildDailyRecord(
+  dateKey: string,
+  tasks: Task[],
+  rewardedTaskKeys?: string[]
+): DailyProgressRecord {
   const completedTasks = tasks
     .filter((t) => t.status === 'done')
     .sort((a, b) => (a.completedAt ?? 0) - (b.completedAt ?? 0))
@@ -48,10 +74,14 @@ export function buildDailyRecord(dateKey: string, tasks: Task[]): DailyProgressR
       completedAt: t.completedAt ?? Date.now(),
     }));
 
+  const doneKeys = tasks.filter((t) => t.status === 'done').flatMap((t) => getTaskRewardKeys(t));
+  const mergedKeys = mergeRewardedKeys(rewardedTaskKeys, doneKeys);
+
   return {
     dateKey,
     totalTasks: tasks.length,
     completedTasks,
+    rewardedTaskKeys: mergedKeys,
   };
 }
 

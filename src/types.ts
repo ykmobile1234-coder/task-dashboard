@@ -48,6 +48,7 @@ export interface DailyProgressRecord {
   dateKey: string; // Local YYYY-MM-DD
   totalTasks: number;
   completedTasks: DailyCompletedEntry[];
+  rewardedTaskKeys?: string[]; // Prevents re-earning stars from the same task on the same day
 }
 
 export type DailyHistoryMap = Record<string, DailyProgressRecord>;

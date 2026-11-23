@@ -20,6 +20,7 @@ interface SingleTaskStageProps {
   nowMs: number;
   soundEnabled: boolean;
   canEdit: boolean;
+  alreadyRewardedToday: boolean;
   onBack: () => void;
   onStopTask: (task: Task) => void;
   onToggleSound: () => void;
@@ -34,6 +35,7 @@ export function SingleTaskStage({
   nowMs,
   soundEnabled,
   canEdit,
+  alreadyRewardedToday,
   onBack,
   onStopTask,
   onToggleSound,
@@ -193,7 +195,7 @@ export function SingleTaskStage({
               ) : isPractice && goalReached ? (
                 <>
                   <Trophy size={26} strokeWidth={2.8} />
-                  <span>Claim Star!</span>
+                  <span>{alreadyRewardedToday ? 'Mark Done' : 'Claim Star!'}</span>
                 </>
               ) : isPractice ? (
                 <>
@@ -220,6 +222,10 @@ export function SingleTaskStage({
               </button>
             )}
           </div>
+
+          {alreadyRewardedToday && (
+            <p className="rewarded-today-note">⭐ Today&apos;s star already earned</p>
+          )}
         </div>
       </div>
     </section>
