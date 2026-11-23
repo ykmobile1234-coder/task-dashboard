@@ -13,6 +13,7 @@ import {
   PRACTICE_THEMES,
 } from './data/themes';
 import type { AppSettings, Reward, Task, TaskMode } from './types';
+import { useWakeLock } from './hooks/useWakeLock';
 import { playCelebrate, playFunnyAlert, playLevelUp, playRewardClaim, playTap } from './utils/sounds';
 import { getTaskTimeStatus } from './utils/time';
 
@@ -96,6 +97,9 @@ export default function App() {
     () => tasks.find((t) => t.status === 'ongoing') ?? null,
     [tasks]
   );
+
+  // Keep the iPad screen awake while a task timer is actively running
+  useWakeLock(ongoingTask !== null);
 
   const showToast = (msg: string) => {
     setToast(msg);
