@@ -1,10 +1,11 @@
-import { Lock, Plus, Settings, Star } from 'lucide-react';
+import { CalendarDays, Lock, Plus, Settings, Star } from 'lucide-react';
 import type { AppSettings } from '../types';
 
 interface HeaderBarProps {
   stars: number;
   settings: AppSettings;
   isParentUnlocked: boolean;
+  onOpenCalendar: () => void;
   onOpenRewards: () => void;
   onOpenParentPanel: () => void;
   onAddTask: () => void;
@@ -14,6 +15,7 @@ export function HeaderBar({
   stars,
   settings,
   isParentUnlocked,
+  onOpenCalendar,
   onOpenRewards,
   onOpenParentPanel,
   onAddTask,
@@ -32,6 +34,17 @@ export function HeaderBar({
       </div>
 
       <div className="simple-header-actions">
+        <button
+          id="open-calendar-btn"
+          type="button"
+          className="btn-chunky btn-soft btn-icon"
+          onClick={onOpenCalendar}
+          aria-label="Calendar progress"
+          title="Calendar Progress"
+        >
+          <CalendarDays size={20} color="#126E65" />
+        </button>
+
         <button
           id="open-rewards-btn"
           type="button"

@@ -1,0 +1,111 @@
+import type { DailyHistoryMap, DailyProgressRecord, Task } from '../types';
+
+export function getLocalDateKey(input: Date | number = new Date()): string {
+  const d = typeof input === 'number' ? new Date(input) : input;
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function parseDateKey(dateKey: string): Date {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+}
+
+export function formatFullDate(dateKey: string): string {
+  const d = parseDateKey(dateKey);
+  return d.toLocaleDateString(undefined, {
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
+export function formatMonthTitle(year: number, monthIndex: number): string {
+  return new Date(year, monthIndex, 1).toLocaleDateString(undefined, {
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+export function formatTimeOfDay(epochMs: number): string {
+  return new Date(epochMs).toLocaleTimeString([], {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
+export function buildDailyRecord(dateKey: string, tasks: Task[]): DailyProgressRecord {
+  const completedTasks = tasks
+    .filter((t) => t.status === 'done')
+    .sort((a, b) => (a.completedAt ?? 0) - (b.completedAt ?? 0))
+    .map((t) => ({
+      taskId: t.id,
+      title: t.title,
+      mode: t.mode,
+      durationSeconds: t.durationSeconds,
+      completedAt: t.completedAt ?? Date.now(),
+    }));
+
+  return {
+    dateKey,
+    totalTasks: tasks.length,
+    completedTasks,
+  };
+}
+
+export function resetTasksForNewDay(tasks: Task[]): Task[] {
+  return tasks.map((t) => ({
+    ...t,
+    status: 'queued',
+    startedAt: undefined,
+    deadline: undefined,
+    completedAt: undefined,
+    targetClockMs: undefined,
+  }));
+}
+
+export function calculateStreak(history: DailyHistoryMap, todayKey: string): number {
+  const cursor = parseDateKey(todayKey);
+  const todayHasDone = (history[todayKey]?.completedTasks.length ?? 0) > 0;
+
+  // If nothing completed yet today, count consecutive completed days ending yesterday
+  if (!todayHasDone) {
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  let streak = 0;
+  while (streak < 3650) {
+    const key = getLocalDateKey(cursor);
+    const rec = history[key];
+    if (!rec || rec.completedTasks.length === 0) break;
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
+export interface CalendarCell {
+  dateKey: string;
+  day: number;
+}
+
+export function getMonthCalendarCells(
+  year: number,
+  monthIndex: number
+): Array<CalendarCell | null> {
+  const firstDay = new Date(year, monthIndex, 1);
+  const startWeekday = firstDay.getDay(); // 0 = Sun
+  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+  const cells: Array<CalendarCell | null> = [];
+
+  for (let i = 0; i < startWeekday; i += 1) {
+    cells.push(null);
+  }
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const dateKey = `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    cells.push({ dateKey, day });
+  }
+  return cells;
+}

@@ -1,6 +1,7 @@
 import { type PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { Check, ChevronRight, GripVertical, Play, Plus } from 'lucide-react';
+import { CalendarModal } from './components/CalendarModal';
 import { HeaderBar } from './components/HeaderBar';
 import { ParentModal } from './components/ParentModal';
 import { RewardsModal } from './components/RewardsModal';
@@ -12,8 +13,9 @@ import {
   INITIAL_REWARDS,
   PRACTICE_THEMES,
 } from './data/themes';
-import type { AppSettings, Reward, Task, TaskMode } from './types';
+import type { AppSettings, DailyHistoryMap, Reward, Task, TaskMode } from './types';
 import { useWakeLock } from './hooks/useWakeLock';
+import { buildDailyRecord, getLocalDateKey, resetTasksForNewDay } from './utils/date';
 import { playCelebrate, playFunnyAlert, playLevelUp, playRewardClaim, playTap } from './utils/sounds';
 import { getTaskTimeStatus } from './utils/time';
 
@@ -22,6 +24,8 @@ const STORAGE_KEYS = {
   stars: 'kaboom:stars:v6',
   rewards: 'kaboom:rewards:v6',
   settings: 'kaboom:settings:v6',
+  history: 'kaboom:history:v6',
+  lastDate: 'kaboom:lastDate:v6',
 };
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -41,10 +45,37 @@ function loadJson<T>(key: string, fallback: () => T): T {
   }
 }
 
+function loadInitialDailyState(): {
+  tasks: Task[];
+  history: DailyHistoryMap;
+  dateKey: string;
+} {
+  const todayKey = getLocalDateKey();
+  const savedTasks = loadJson(STORAGE_KEYS.tasks, () => createDemoTasks());
+  const savedHistory = loadJson<DailyHistoryMap>(STORAGE_KEYS.history, () => ({}));
+  const savedDateKey = loadJson<string | null>(STORAGE_KEYS.lastDate, () => null);
+
+  if (savedDateKey && savedDateKey !== todayKey) {
+    const prevRecord = buildDailyRecord(savedDateKey, savedTasks);
+    const nextHistory: DailyHistoryMap = { ...savedHistory };
+    if (prevRecord.completedTasks.length > 0 || !nextHistory[savedDateKey]) {
+      nextHistory[savedDateKey] = prevRecord;
+    }
+    return {
+      tasks: resetTasksForNewDay(savedTasks),
+      history: nextHistory,
+      dateKey: todayKey,
+    };
+  }
+
+  return { tasks: savedTasks, history: savedHistory, dateKey: todayKey };
+}
+
 export default function App() {
-  const [tasks, setTasks] = useState<Task[]>(() =>
-    loadJson(STORAGE_KEYS.tasks, () => createDemoTasks())
-  );
+  const [initialDaily] = useState(loadInitialDailyState);
+  const [tasks, setTasks] = useState<Task[]>(initialDaily.tasks);
+  const [dailyHistory, setDailyHistory] = useState<DailyHistoryMap>(initialDaily.history);
+  const [activeDateKey, setActiveDateKey] = useState<string>(initialDaily.dateKey);
   const [stars, setStars] = useState<number>(() => loadJson(STORAGE_KEYS.stars, () => 6));
   const [rewards, setRewards] = useState<Reward[]>(() =>
     loadJson(STORAGE_KEYS.rewards, () => INITIAL_REWARDS)
@@ -61,6 +92,7 @@ export default function App() {
   // Modals
   const [taskFormOpen, setTaskFormOpen] = useState<boolean>(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [calendarOpen, setCalendarOpen] = useState<boolean>(false);
   const [rewardsOpen, setRewardsOpen] = useState<boolean>(false);
   const [parentModalOpen, setParentModalOpen] = useState<boolean>(false);
   const [pendingParentAction, setPendingParentAction] = useState<(() => void) | null>(null);
@@ -70,6 +102,8 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const alertedStagesRef = useRef<Record<string, string>>({});
+  const tasksRef = useRef<Task[]>(tasks);
+  const activeDateKeyRef = useRef<string>(activeDateKey);
 
   // Drag-and-drop reordering for Today's Tasks (works on iPad touch + desktop mouse)
   const [draggingTaskId, setDraggingTaskId] = useState<string | null>(null);
@@ -86,6 +120,14 @@ export default function App() {
   const dragCleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
+    tasksRef.current = tasks;
+  }, [tasks]);
+
+  useEffect(() => {
+    activeDateKeyRef.current = activeDateKey;
+  }, [activeDateKey]);
+
+  useEffect(() => {
     return () => {
       dragCleanupRef.current?.();
     };
@@ -96,6 +138,15 @@ export default function App() {
   const ongoingTask = useMemo(
     () => tasks.find((t) => t.status === 'ongoing') ?? null,
     [tasks]
+  );
+
+  // Always keep today's calendar progress record synced with live task completions
+  const liveHistory = useMemo<DailyHistoryMap>(
+    () => ({
+      ...dailyHistory,
+      [activeDateKey]: buildDailyRecord(activeDateKey, tasks),
+    }),
+    [dailyHistory, activeDateKey, tasks]
   );
 
   // Keep the iPad screen awake while a task timer is actively running
@@ -112,6 +163,14 @@ export default function App() {
   }, [tasks]);
 
   useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(liveHistory));
+  }, [liveHistory]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.lastDate, JSON.stringify(activeDateKey));
+  }, [activeDateKey]);
+
+  useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.stars, JSON.stringify(stars));
   }, [stars]);
 
@@ -124,7 +183,19 @@ export default function App() {
   }, [settings]);
 
   useEffect(() => {
-    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    const id = window.setInterval(() => {
+      const now = Date.now();
+      setNowMs(now);
+      const currentKey = getLocalDateKey(now);
+      const prevKey = activeDateKeyRef.current;
+      if (currentKey !== prevKey) {
+        const prevSnapshot = buildDailyRecord(prevKey, tasksRef.current);
+        setDailyHistory((prev) => ({ ...prev, [prevKey]: prevSnapshot }));
+        setTasks((prev) => resetTasksForNewDay(prev));
+        setActiveDateKey(currentKey);
+        setViewingTaskId(null);
+      }
+    }, 1000);
     return () => window.clearInterval(id);
   }, []);
 
@@ -543,6 +614,10 @@ export default function App() {
             stars={stars}
             settings={settings}
             isParentUnlocked={isParentUnlocked}
+            onOpenCalendar={() => {
+              playTap(settings.soundEnabled);
+              setCalendarOpen(true);
+            }}
             onOpenRewards={() => {
               playTap(settings.soundEnabled);
               setRewardsOpen(true);
@@ -752,6 +827,14 @@ export default function App() {
             setEditingTask(null);
           }}
           onSave={handleSaveTask}
+        />
+      )}
+
+      {calendarOpen && (
+        <CalendarModal
+          history={liveHistory}
+          todayKey={activeDateKey}
+          onClose={() => setCalendarOpen(false)}
         />
       )}
 

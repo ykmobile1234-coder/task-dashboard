@@ -35,3 +35,20 @@ export interface AppSettings {
   soundEnabled: boolean;
   kidName: string;
 }
+
+export interface DailyCompletedEntry {
+  taskId: string;
+  title: string;
+  mode: TaskMode;
+  durationSeconds: number;
+  completedAt: number;
+}
+
+export interface DailyProgressRecord {
+  dateKey: string; // Local YYYY-MM-DD
+  totalTasks: number;
+  completedTasks: DailyCompletedEntry[];
+}
+
+export type DailyHistoryMap = Record<string, DailyProgressRecord>;
+
