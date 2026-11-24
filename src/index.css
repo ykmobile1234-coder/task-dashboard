@@ -2206,12 +2206,6 @@ body.is-dragging-task {
   border-radius: 22px;
 }
 
-.pure-extend-btn {
-  min-height: 66px;
-  padding: 0 18px;
-  border-radius: 22px;
-}
-
 /* 2-Step Add Task Styles */
 .task-choice-grid {
   display: grid;

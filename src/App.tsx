@@ -447,21 +447,6 @@ export default function App() {
     });
   };
 
-  const handleAddMinutes = (task: Task, minutes: number) => {
-    playTap(settings.soundEnabled);
-    setTasks((prev) =>
-      prev.map((t) =>
-        t.id === task.id && t.status === 'ongoing'
-          ? {
-              ...t,
-              deadline: Math.max(Date.now(), t.deadline ?? Date.now()) + minutes * 60_000,
-            }
-          : t
-      )
-    );
-    showToast(`+${minutes} min added`);
-  };
-
   const handleRedeemReward = (reward: Reward) => {
     if (stars < reward.cost) return;
     setStars((s) => s - reward.cost);
@@ -645,7 +630,6 @@ export default function App() {
             if (nextSound) playTap(true);
           }}
           onToggleComplete={handleToggleComplete}
-          onAddMinutes={handleAddMinutes}
           onEdit={(t) => {
             playTap(settings.soundEnabled);
             requireParentOrRun(() => {

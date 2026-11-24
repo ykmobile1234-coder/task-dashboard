@@ -2,7 +2,6 @@ import {
   ArrowLeft,
   Check,
   Pencil,
-  Plus,
   RotateCcw,
   Square,
   Trash2,
@@ -25,7 +24,6 @@ interface SingleTaskStageProps {
   onStopTask: (task: Task) => void;
   onToggleSound: () => void;
   onToggleComplete: (task: Task) => void;
-  onAddMinutes: (task: Task, minutes: number) => void;
   onEdit: (task: Task) => void;
   onDelete: (task: Task) => void;
 }
@@ -40,7 +38,6 @@ export function SingleTaskStage({
   onStopTask,
   onToggleSound,
   onToggleComplete,
-  onAddMinutes,
   onEdit,
   onDelete,
 }: SingleTaskStageProps) {
@@ -209,18 +206,6 @@ export function SingleTaskStage({
                 </>
               )}
             </button>
-
-            {!isDone && !isPractice && canEdit && (
-              <button
-                id={`extend-task-${task.id}`}
-                type="button"
-                className="btn-chunky btn-gold pure-extend-btn"
-                onClick={() => onAddMinutes(task, 5)}
-              >
-                <Plus size={20} strokeWidth={2.8} />
-                <span>5m</span>
-              </button>
-            )}
           </div>
 
           {alreadyRewardedToday && (
