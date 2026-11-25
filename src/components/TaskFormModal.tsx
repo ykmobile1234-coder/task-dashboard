@@ -15,16 +15,16 @@ interface TaskFormModalProps {
 }
 
 const TASK_CHOICES: Array<{ title: string; defaultSeconds: number; mode: TaskMode }> = [
+  { title: 'Eat Breakfast', defaultSeconds: 20 * 60, mode: 'deadline' },
   { title: 'Brush Teeth', defaultSeconds: 2 * 60, mode: 'practice' },
-  { title: 'Clean Up Toys', defaultSeconds: 15 * 60, mode: 'deadline' },
-  { title: 'Play Piano', defaultSeconds: 15 * 60, mode: 'practice' },
-  { title: 'Put on Pajamas', defaultSeconds: 2 * 60, mode: 'deadline' },
   { title: 'Finish Homework', defaultSeconds: 30 * 60, mode: 'deadline' },
-  { title: 'Read a Book', defaultSeconds: 20 * 60, mode: 'practice' },
-  { title: 'Pack Backpack', defaultSeconds: 10 * 60, mode: 'deadline' },
-  { title: 'Feed the Pet', defaultSeconds: 5 * 60, mode: 'deadline' },
+  { title: 'Eat Lunch', defaultSeconds: 20 * 60, mode: 'deadline' },
+  { title: 'Play Piano', defaultSeconds: 15 * 60, mode: 'practice' },
   { title: 'Eat Dinner', defaultSeconds: 30 * 60, mode: 'deadline' },
-  { title: 'Get Ready for Bed', defaultSeconds: 15 * 60, mode: 'deadline' },
+  { title: 'Read a Book', defaultSeconds: 20 * 60, mode: 'practice' },
+  { title: 'Put on Pajamas', defaultSeconds: 2 * 60, mode: 'deadline' },
+  { title: 'Clean Up Toys', defaultSeconds: 15 * 60, mode: 'deadline' },
+  { title: 'Pack Backpack', defaultSeconds: 10 * 60, mode: 'deadline' },
 ];
 
 const DURATION_PRESETS = [
