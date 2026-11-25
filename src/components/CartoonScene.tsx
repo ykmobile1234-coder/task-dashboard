@@ -13,6 +13,9 @@ export function CartoonScene({ theme, stage, progressPercent }: CartoonSceneProp
   if (theme === 'bomb') return <BombScene stage={effectiveStage} pct={pct} />;
   if (theme === 'water') return <WaterTankScene stage={effectiveStage} pct={pct} />;
   if (theme === 'volcano') return <VolcanoScene stage={effectiveStage} pct={pct} />;
+  if (theme === 'concert') return <ConcertScene stage={effectiveStage} pct={pct} />;
+  if (theme === 'dragon') return <DragonScene stage={effectiveStage} pct={pct} />;
+  if (theme === 'skate') return <SkateScene stage={effectiveStage} pct={pct} />;
   if (theme === 'rocket') return <RocketScene stage={effectiveStage} pct={pct} />;
   if (theme === 'levelup') return <LevelUpScene stage={effectiveStage} pct={pct} />;
   return <DinoScene stage={effectiveStage} pct={pct} />;
@@ -928,7 +931,7 @@ function DinoScene({
 }
 
 /* ============================================================================
-   5. SPACE ROCKET LAUNCH (8–10yo Encouraging Practice Theme)
+   5. SPACE ROCKET + CHEERING ASTRO-BUDDY (8–10yo Encouraging Practice Theme)
    Launchpad -> Liftoff -> Starry Space Orbit -> Moon Victory Flag!
    ============================================================================ */
 function RocketScene({
@@ -943,8 +946,13 @@ function RocketScene({
   const isNear = stage === 'critical';
   const isGoal = stage === 'overdue';
 
-  // Rocket climbs smoothly upward as pct grows, then lands proudly on the Moon at 100%
-  const rocketY = isGoal ? 16 : isStart ? 36 - (pct / 38) * 18 : isMid ? 18 - ((pct - 38) / 34) * 32 : -14 - ((pct - 72) / 28) * 18;
+  const rocketY = isGoal
+    ? 10
+    : isStart
+    ? 34 - (pct / 38) * 14
+    : isMid
+    ? 14 - ((pct - 38) / 34) * 28
+    : -14 - ((pct - 72) / 28) * 18;
 
   return (
     <svg viewBox="0 0 640 480" className="cartoon-svg" role="img" aria-label={`Space rocket ${stage}`}>
@@ -966,10 +974,18 @@ function RocketScene({
           <circle cx="486" cy="192" r="3.5" fill="#FFFFFF" />
           <circle cx="122" cy="264" r="3.5" fill="#FFFFFF" />
           <circle cx="554" cy="290" r="4" fill="#7BDFF2" />
-          {/* Cool Ringed Planet */}
           <g transform="translate(116, 118)">
             <circle cx="0" cy="0" r="32" fill="#FF9F1C" stroke="#1E1B24" strokeWidth="5" />
-            <ellipse cx="0" cy="4" rx="56" ry="12" fill="none" stroke="#FFD166" strokeWidth="7" transform="rotate(-18)" />
+            <ellipse
+              cx="0"
+              cy="4"
+              rx="56"
+              ry="12"
+              fill="none"
+              stroke="#FFD166"
+              strokeWidth="7"
+              transform="rotate(-18)"
+            />
           </g>
         </g>
       )}
@@ -977,24 +993,18 @@ function RocketScene({
       {/* Daytime Clouds in Start / Liftoff */}
       {(isStart || isMid) && (
         <g fill="#FFFFFF" stroke="#1E1B24" strokeWidth="5" opacity="0.92">
-          <g transform={`translate(90, ${isMid ? 170 : 96})`}>
-            <circle cx="0" cy="18" r="22" /><circle cx="28" cy="10" r="26" /><circle cx="58" cy="18" r="20" />
+          <g transform={`translate(88, ${isMid ? 170 : 96})`}>
+            <circle cx="0" cy="18" r="22" />
+            <circle cx="28" cy="10" r="26" />
+            <circle cx="58" cy="18" r="20" />
             <rect x="0" y="16" width="58" height="24" stroke="none" />
           </g>
-          <g transform={`translate(470, ${isMid ? 210 : 126})`}>
-            <circle cx="0" cy="18" r="20" /><circle cx="26" cy="10" r="24" /><circle cx="52" cy="18" r="18" />
+          <g transform={`translate(472, ${isMid ? 210 : 124})`}>
+            <circle cx="0" cy="18" r="20" />
+            <circle cx="26" cy="10" r="24" />
+            <circle cx="52" cy="18" r="18" />
             <rect x="0" y="16" width="52" height="22" stroke="none" />
           </g>
-        </g>
-      )}
-
-      {/* Speed Lines during Liftoff & Orbit */}
-      {(isMid || isNear) && (
-        <g stroke={isNear ? '#7BDFF2' : '#FFFFFF'} strokeWidth="6" strokeLinecap="round" opacity="0.7">
-          <line x1="176" y1="120" x2="176" y2="210" />
-          <line x1="464" y1="150" x2="464" y2="250" />
-          <line x1="210" y1="290" x2="210" y2="370" />
-          <line x1="432" y1="270" x2="432" y2="360" />
         </g>
       )}
 
@@ -1002,25 +1012,31 @@ function RocketScene({
       {isStart && (
         <g stroke="#1E1B24" strokeWidth="6" strokeLinejoin="round">
           <rect x="0" y="408" width="640" height="72" fill="#52C472" />
-          <rect x="190" y="388" width="260" height="26" rx="10" fill="#6F7D94" />
+          <rect x="176" y="388" width="288" height="26" rx="10" fill="#6F7D94" />
         </g>
       )}
 
       {isGoal && (
         <g>
-          {/* Celebration Fireworks */}
           <g className="svg-burst" style={{ transformOrigin: '146px 120px' }}>
-            <polygon points="146,72 156,104 190,104 162,124 172,156 146,136 120,156 130,124 102,104 136,104" fill="#FFD166" stroke="#1E1B24" strokeWidth="5" />
+            <polygon
+              points="146,72 156,104 190,104 162,124 172,156 146,136 120,156 130,124 102,104 136,104"
+              fill="#FFD166"
+              stroke="#1E1B24"
+              strokeWidth="5"
+            />
           </g>
           <g className="svg-burst" style={{ transformOrigin: '502px 132px' }}>
-            <polygon points="502,88 511,116 540,116 516,133 525,160 502,143 479,160 488,133 464,116 493,116" fill="#2EC4B6" stroke="#1E1B24" strokeWidth="5" />
+            <polygon
+              points="502,88 511,116 540,116 516,133 525,160 502,143 479,160 488,133 464,116 493,116"
+              fill="#2EC4B6"
+              stroke="#1E1B24"
+              strokeWidth="5"
+            />
           </g>
-          {/* Cratered Moon Surface */}
           <ellipse cx="320" cy="456" rx="340" ry="92" fill="#E6ECF5" stroke="#1E1B24" strokeWidth="7" />
           <ellipse cx="182" cy="420" rx="34" ry="12" fill="#CBD5E3" stroke="#1E1B24" strokeWidth="4" />
-          <ellipse cx="476" cy="428" rx="40" ry="14" fill="#CBD5E3" stroke="#1E1B24" strokeWidth="4" />
-          {/* Golden Victory Flag! */}
-          <g transform="translate(454, 290)">
+          <g transform="translate(464, 286)">
             <line x1="0" y1="0" x2="0" y2="112" stroke="#1E1B24" strokeWidth="8" strokeLinecap="round" />
             <path d="M4 6 L84 22 L4 52 Z" fill="#FFB703" stroke="#1E1B24" strokeWidth="6" strokeLinejoin="round" />
             <circle cx="34" cy="27" r="8" fill="#FFFFFF" />
@@ -1028,18 +1044,20 @@ function RocketScene({
         </g>
       )}
 
-      {/* Consistent Cool Comic Rocket */}
-      <g transform={`translate(0, ${rocketY})`} className={isGoal ? 'svg-boom' : isNear ? 'svg-anxious' : 'svg-calm'} style={{ transformOrigin: '320px 260px' }}>
-        {/* Booster Flame (grows bigger as minutes pass!) */}
+      {/* Rocket */}
+      <g
+        transform={`translate(${isStart || isGoal ? -46 : 0}, ${rocketY})`}
+        className={isGoal ? 'svg-float-gentle' : isNear ? 'svg-cheer-fast' : 'svg-cheer-hop'}
+      >
         {!isGoal && (
-          <g className="svg-spark" style={{ transformOrigin: '320px 354px' }}>
+          <g className="svg-spark">
             <path
               d={
                 isNear
-                  ? 'M280 340 Q320 470 360 340 Z'
+                  ? 'M280 340 Q320 468 360 340 Z'
                   : isMid
-                  ? 'M288 340 Q320 434 352 340 Z'
-                  : 'M298 340 Q320 384 342 340 Z'
+                  ? 'M288 340 Q320 432 352 340 Z'
+                  : 'M298 340 Q320 382 342 340 Z'
               }
               fill={isNear ? '#38B6FF' : '#FF6B4A'}
               stroke="#1E1B24"
@@ -1047,20 +1065,15 @@ function RocketScene({
               strokeLinejoin="round"
             />
             <path
-              d={isNear ? 'M296 340 Q320 430 344 340 Z' : 'M302 340 Q320 398 338 340 Z'}
+              d={isNear ? 'M296 340 Q320 428 344 340 Z' : 'M302 340 Q320 398 338 340 Z'}
               fill="#FFE66D"
             />
           </g>
         )}
 
-        {/* Side Fins */}
         <path d="M254 274 L204 348 L266 334 Z" fill="#FF595E" stroke="#1E1B24" strokeWidth="7" strokeLinejoin="round" />
         <path d="M386 274 L436 348 L374 334 Z" fill="#FF595E" stroke="#1E1B24" strokeWidth="7" strokeLinejoin="round" />
-
-        {/* Nozzle */}
         <path d="M284 328 L274 348 L366 348 L356 328 Z" fill="#5D6B82" stroke="#1E1B24" strokeWidth="7" strokeLinejoin="round" />
-
-        {/* Sleek Rocket Hull */}
         <path
           d="M320 74 C378 130 392 224 382 328 L258 328 C248 224 262 130 320 74 Z"
           fill="#FFFFFF"
@@ -1068,15 +1081,16 @@ function RocketScene({
           strokeWidth="8"
           strokeLinejoin="round"
         />
-        {/* Red Nose Cone */}
-        <path d="M320 74 C348 102 366 134 374 162 L266 162 C274 134 292 102 320 74 Z" fill="#FF595E" stroke="#1E1B24" strokeWidth="7" strokeLinejoin="round" />
-        {/* Racing Stripe */}
+        <path
+          d="M320 74 C348 102 366 134 374 162 L266 162 C274 134 292 102 320 74 Z"
+          fill="#FF595E"
+          stroke="#1E1B24"
+          strokeWidth="7"
+          strokeLinejoin="round"
+        />
         <rect x="258" y="294" width="124" height="20" fill="#3A86FF" stroke="#1E1B24" strokeWidth="6" />
-
-        {/* Porthole Window with Cheering Star-Pilot Face */}
         <circle cx="320" cy="228" r="46" fill="#5D6B82" stroke="#1E1B24" strokeWidth="7" />
         <circle cx="320" cy="228" r="35" fill="#7BDFF2" stroke="#1E1B24" strokeWidth="5" />
-        {/* Smiling Pilot Visor inside window */}
         <circle cx="308" cy="222" r="6" fill="#1E1B24" />
         <circle cx="332" cy="222" r="6" fill="#1E1B24" />
         <path
@@ -1086,18 +1100,52 @@ function RocketScene({
           strokeWidth="5"
           strokeLinecap="round"
         />
+      </g>
 
-        {/* Turbo Boost Halo in Near-Goal Space Stage */}
-        {isNear && (
-          <ellipse cx="320" cy="240" rx="110" ry="26" fill="none" stroke="#FFD166" strokeWidth="7" strokeDasharray="20 12" />
+      {/* Expressive Cheering Astro-Buddy Waving Glow-Batons & Jumping! */}
+      <g
+        transform={`translate(${isStart ? 470 : isGoal ? 418 : 500}, ${isStart ? 324 : isGoal ? 330 : 254})`}
+        className={isGoal ? 'svg-hero-bounce' : 'svg-cheer-hop'}
+      >
+        {(isMid || isNear) && (
+          <path
+            className="svg-spark"
+            d="M-24 52 L-34 86 L-14 58 Z M24 52 L34 86 L14 58 Z"
+            fill="#FFD166"
+            stroke="#1E1B24"
+            strokeWidth="4"
+          />
         )}
+        <g className="svg-pump-left">
+          <path d="M-24 14 L-54 -22" stroke="#1E1B24" strokeWidth="18" strokeLinecap="round" />
+          <path d="M-24 14 L-54 -22" stroke="#FFFFFF" strokeWidth="8" strokeLinecap="round" />
+          <line x1="-54" y1="-22" x2="-68" y2="-48" stroke="#FFB703" strokeWidth="8" strokeLinecap="round" />
+        </g>
+        <g className="svg-pump-right">
+          <path d="M24 14 L54 -22" stroke="#1E1B24" strokeWidth="18" strokeLinecap="round" />
+          <path d="M24 14 L54 -22" stroke="#FFFFFF" strokeWidth="8" strokeLinecap="round" />
+          <line x1="54" y1="-22" x2="68" y2="-48" stroke="#FFB703" strokeWidth="8" strokeLinecap="round" />
+        </g>
+        <rect x="-26" y="4" width="52" height="52" rx="16" fill="#FFFFFF" stroke="#1E1B24" strokeWidth="6" />
+        <rect x="-12" y="18" width="24" height="16" rx="5" fill="#3A86FF" stroke="#1E1B24" strokeWidth="4" />
+        <rect x="-22" y="50" width="16" height="22" rx="6" fill="#FFFFFF" stroke="#1E1B24" strokeWidth="5" />
+        <rect x="6" y="50" width="16" height="22" rx="6" fill="#FFFFFF" stroke="#1E1B24" strokeWidth="5" />
+        <circle cx="0" cy="-24" r="30" fill="#FFFFFF" stroke="#1E1B24" strokeWidth="6" />
+        <rect x="-20" y="-36" width="40" height="24" rx="10" fill="#2A2736" stroke="#1E1B24" strokeWidth="4" />
+        <path
+          d="M-11 -23 Q-6 -30 -1 -23 M1 -23 Q6 -30 11 -23"
+          fill="none"
+          stroke="#7BDFF2"
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
       </g>
     </svg>
   );
 }
 
 /* ============================================================================
-   6. ARCADE POWER-UP BOT (8–10yo Encouraging Practice Theme)
+   6. ARCADE POWER-UP BOT (8–10yo Encouraging Coach Bot — Fist-Pumping & Cheering!)
    LVL 1 -> LVL 2 Cyan Rings -> LVL 3 Supercharged Aura -> MAX LEVEL Crown!
    ============================================================================ */
 function LevelUpScene({
@@ -1130,8 +1178,7 @@ function LevelUpScene({
       <rect width="640" height="480" fill="url(#botBg)" />
       <rect width="640" height="480" fill="url(#htBot)" />
 
-      {/* Supercharged Energy Aura behind Bot (grows with level!) */}
-      {(isLvl2 || isLvl3 || isMax) && (
+      {!isLvl1 && (
         <g className="svg-burst" style={{ transformOrigin: '320px 250px' }}>
           <circle
             cx="320"
@@ -1141,29 +1188,46 @@ function LevelUpScene({
             stroke={coreColor}
             strokeWidth="10"
             strokeDasharray="24 14"
-            opacity="0.7"
+            opacity="0.72"
           />
         </g>
       )}
 
-      {isMax && (
-        <g className="svg-spark">
-          <polygon points="122,120 132,146 160,146 138,162 146,188 122,172 98,188 106,162 84,146 112,146" fill="#FFB703" stroke="#1E1B24" strokeWidth="5" />
-          <polygon points="516,112 526,138 554,138 532,154 540,180 516,164 492,180 500,154 478,138 506,138" fill="#3A86FF" stroke="#1E1B24" strokeWidth="5" />
-        </g>
-      )}
+      {/* Floating +XP Encouragement Sparks */}
+      <g
+        fontFamily="ui-rounded, sans-serif"
+        fontWeight="900"
+        fontSize="28"
+        stroke="#1E1B24"
+        strokeWidth="3"
+        paintOrder="stroke"
+      >
+        <text className="svg-note-a" x="116" y="184" fill="#FFB703">
+          +XP!
+        </text>
+        <text className="svg-note-b" x="470" y="168" fill="#3A86FF">
+          ⚡GO!
+        </text>
+      </g>
 
       {/* Arcade Pedestal with Live XP Bar */}
       <g stroke="#1E1B24" strokeWidth="7" strokeLinejoin="round">
         <path d="M162 418 L194 374 L446 374 L478 418 Z" fill="#4B5568" />
         <rect x="206" y="388" width="228" height="18" rx="9" fill="#1E1B24" />
-        <rect x="210" y="392" width={Math.max(12, (pct / 100) * 220)} height="10" rx="5" fill={coreColor} stroke="none" />
+        <rect
+          x="210"
+          y="392"
+          width={Math.max(12, (pct / 100) * 220)}
+          height="10"
+          rx="5"
+          fill={coreColor}
+          stroke="none"
+        />
       </g>
 
-      {/* Consistent Cool Arcade Hero Bot */}
-      <g className={isMax ? 'svg-boom' : isLvl3 ? 'svg-anxious' : 'svg-calm'} style={{ transformOrigin: '320px 280px' }}>
-        {/* Golden Champion Crown at MAX LEVEL! */}
-        {isMax && (
+      {/* Actively Hopping & Fist-Pumping Coach Bot */}
+      <g className={isMax ? 'svg-hero-bounce' : isLvl3 ? 'svg-cheer-fast' : 'svg-cheer-hop'}>
+        {isMax ? (
           <polygon
             points="254,116 266,58 300,92 320,46 340,92 374,58 386,116"
             fill="#FFB703"
@@ -1171,55 +1235,58 @@ function LevelUpScene({
             strokeWidth="7"
             strokeLinejoin="round"
           />
-        )}
-
-        {/* Antenna (glows brighter each level) */}
-        {!isMax && (
+        ) : (
           <g>
             <line x1="320" y1="118" x2="320" y2="78" stroke="#1E1B24" strokeWidth="8" strokeLinecap="round" />
             <circle cx="320" cy="72" r="14" fill={coreColor} stroke="#1E1B24" strokeWidth="6" />
           </g>
         )}
 
-        {/* Legs */}
         <rect x="262" y="330" width="34" height="46" rx="10" fill="#3A86FF" stroke="#1E1B24" strokeWidth="7" />
         <rect x="344" y="330" width="34" height="46" rx="10" fill="#3A86FF" stroke="#1E1B24" strokeWidth="7" />
 
-        {/* Cheering Arms (raise higher as Bot levels up!) */}
-        <path
-          d={isLvl1 ? 'M236 254 L184 268 L178 242' : 'M236 250 L176 206 L168 172'}
-          fill="none"
-          stroke="#1E1B24"
-          strokeWidth="22"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d={isLvl1 ? 'M236 254 L184 268 L178 242' : 'M236 250 L176 206 L168 172'}
-          fill="none"
-          stroke="#FFFFFF"
-          strokeWidth="10"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d={isLvl1 ? 'M404 254 L456 268 L462 242' : 'M404 250 L464 206 L472 172'}
-          fill="none"
-          stroke="#1E1B24"
-          strokeWidth="22"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d={isLvl1 ? 'M404 254 L456 268 L462 242' : 'M404 250 L464 206 L472 172'}
-          fill="none"
-          stroke="#FFFFFF"
-          strokeWidth="10"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        {/* Actively Pumping Left Arm */}
+        <g className="svg-pump-left">
+          <path
+            d="M236 250 L176 206 L168 164"
+            fill="none"
+            stroke="#1E1B24"
+            strokeWidth="22"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M236 250 L176 206 L168 164"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="10"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="166" cy="156" r="16" fill={coreColor} stroke="#1E1B24" strokeWidth="6" />
+        </g>
 
-        {/* Bot Torso + Level Badge */}
+        {/* Actively Pumping Right Arm */}
+        <g className="svg-pump-right">
+          <path
+            d="M404 250 L464 206 L472 164"
+            fill="none"
+            stroke="#1E1B24"
+            strokeWidth="22"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M404 250 L464 206 L472 164"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="10"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="474" cy="156" r="16" fill={coreColor} stroke="#1E1B24" strokeWidth="6" />
+        </g>
+
         <rect x="236" y="226" width="168" height="114" rx="28" fill="#FFFFFF" stroke="#1E1B24" strokeWidth="8" />
         <rect x="266" y="252" width="108" height="62" rx="16" fill="#1E1B24" />
         <text
@@ -1234,37 +1301,691 @@ function LevelUpScene({
           {lvlLabel}
         </text>
 
-        {/* Bot Head + Expressive Glowing Visor */}
         <rect x="232" y="114" width="176" height="106" rx="34" fill="#3A86FF" stroke="#1E1B24" strokeWidth="8" />
-        <rect x="252" y="136" width="136" height="62" rx="20" fill="#1E1B24" />
+        <rect x="252" y="134" width="136" height="68" rx="20" fill="#1E1B24" />
 
-        {/* Visor Eyes: Friendly -> Happy Arcs -> Glowing Stars! */}
         {isLvl1 ? (
-          <g fill="#7BDFF2">
-            <rect x="278" y="154" width="22" height="24" rx="8" />
-            <rect x="340" y="154" width="22" height="24" rx="8" />
+          <g>
+            <rect x="278" y="148" width="20" height="20" rx="7" fill="#7BDFF2" />
+            <rect x="342" y="148" width="20" height="20" rx="7" fill="#7BDFF2" />
+            <path d="M300 182 Q320 196 340 182" fill="none" stroke="#7BDFF2" strokeWidth="6" strokeLinecap="round" />
           </g>
         ) : isLvl2 ? (
-          <g fill="none" stroke="#7BDFF2" strokeWidth="8" strokeLinecap="round">
-            <path d="M276 174 Q292 152 308 174" />
-            <path d="M332 174 Q348 152 364 174" />
+          <g fill="none" stroke="#7BDFF2" strokeWidth="7" strokeLinecap="round">
+            <path d="M276 164 Q290 146 304 164" />
+            <path d="M336 164 Q350 146 364 164" />
+            <path d="M296 180 Q320 198 344 180" />
           </g>
         ) : (
-          <g fill="#FFD166">
-            <polygon points="292,148 297,160 310,160 300,168 304,180 292,172 280,180 284,168 274,160 287,160" />
-            <polygon points="348,148 353,160 366,160 356,168 360,180 348,172 336,180 340,168 330,160 343,160" />
-          </g>
-        )}
-
-        {/* Electric Lightning Bolts on Level 3 / MAX */}
-        {(isLvl3 || isMax) && (
-          <g fill="#FFD166" stroke="#1E1B24" strokeWidth="4" strokeLinejoin="round">
-            <polygon points="158,286 184,254 174,280 198,278 168,314 178,288" />
-            <polygon points="482,286 456,254 466,280 442,278 472,314 462,288" />
+          <g>
+            <g fill="#FFD166">
+              <polygon points="292,142 297,153 309,153 299,161 303,172 292,165 281,172 285,161 275,153 287,153" />
+              <polygon points="348,142 353,153 365,153 355,161 359,172 348,165 337,172 341,161 331,153 343,153" />
+            </g>
+            <path d="M296 182 Q320 200 344 182" fill="none" stroke="#FFD166" strokeWidth="6" strokeLinecap="round" />
           </g>
         )}
       </g>
     </svg>
   );
 }
+
+/* ============================================================================
+   7. ROCKSTAR STAGE (8–10yo Practice Theme — Grooving Fox & Cheering Crowd!)
+   ============================================================================ */
+function ConcertScene({
+  stage,
+}: {
+  stage: Exclude<UrgencyStage, 'completed'>;
+  pct: number;
+}) {
+  const isS1 = stage === 'calm';
+  const isS2 = stage === 'warning';
+  const isS3 = stage === 'critical';
+  const isGoal = stage === 'overdue';
+  const bodyAnim = isGoal ? 'svg-hero-bounce' : isS3 ? 'svg-cheer-fast' : 'svg-cheer-hop';
+
+  const eqBars = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  const crowdXs = [56, 132, 212, 428, 508, 584];
+
+  return (
+    <svg viewBox="0 0 640 480" className="cartoon-svg" role="img" aria-label={`Rockstar stage ${stage}`}>
+      <defs>
+        <linearGradient id="cStageBg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={isGoal ? '#2B174D' : isS3 ? '#241B4D' : isS2 ? '#342663' : '#4C3B78'} />
+          <stop offset="100%" stopColor={isGoal ? '#59257A' : isS3 ? '#462B85' : isS2 ? '#5A4296' : '#7A63B5'} />
+        </linearGradient>
+      </defs>
+      <rect width="640" height="480" fill="url(#cStageBg)" />
+
+      {/* Spotlights */}
+      <polygon
+        points="110,0 265,420 50,420"
+        fill={isGoal ? '#FFD166' : isS3 ? '#FF66C4' : '#7BDFF2'}
+        opacity={isS1 ? 0.16 : 0.26}
+      />
+      <polygon
+        points="530,0 590,420 375,420"
+        fill={isGoal ? '#2EC4B6' : isS3 ? '#38B6FF' : '#FFD166'}
+        opacity={isS1 ? 0.16 : 0.26}
+      />
+      {(isS3 || isGoal) && <polygon points="320,0 440,420 200,420" fill="#FFE66D" opacity="0.22" />}
+
+      {/* Equalizer Bars */}
+      <g opacity={isS1 ? 0.45 : 0.85}>
+        {eqBars.map((i) => {
+          const x = 112 + i * 48;
+          const baseH = isGoal ? 120 : isS3 ? 98 : isS2 ? 68 : 42;
+          const h = baseH + (i % 3) * 18;
+          const col = i % 3 === 0 ? '#FF66C4' : i % 3 === 1 ? '#38B6FF' : '#FFD166';
+          const cls = i % 3 === 0 ? 'svg-eq-1' : i % 3 === 1 ? 'svg-eq-2' : 'svg-eq-3';
+          return (
+            <rect
+              key={i}
+              className={cls}
+              x={x}
+              y={336 - h}
+              width="28"
+              height={h}
+              rx="8"
+              fill={col}
+              stroke="#1E1B24"
+              strokeWidth="4"
+            />
+          );
+        })}
+      </g>
+
+      {/* Stage Floor */}
+      <path d="M0 338 L640 338 L640 480 L0 480 Z" fill="#3D2C54" stroke="#1E1B24" strokeWidth="7" />
+      <rect x="0" y="334" width="640" height="22" fill="#FFB703" stroke="#1E1B24" strokeWidth="6" />
+
+      {/* Floating Musical Notes */}
+      <g fontFamily="ui-rounded, sans-serif" fontWeight="900" stroke="#1E1B24" strokeWidth="3" paintOrder="stroke">
+        <text className="svg-note-a" x="122" y="180" fontSize="42" fill="#FFD166">
+          ♪
+        </text>
+        <text className="svg-note-b" x="500" y="165" fontSize="46" fill="#7BDFF2">
+          ♫
+        </text>
+        {!isS1 && (
+          <text className="svg-note-c" x="175" y="116" fontSize="38" fill="#FF66C4">
+            ♫
+          </text>
+        )}
+        {(isS3 || isGoal) && (
+          <text className="svg-note-a" x="456" y="102" fontSize="40" fill="#52FF9C">
+            ★
+          </text>
+        )}
+      </g>
+
+      {isGoal && (
+        <g className="svg-burst">
+          <polygon
+            points="320,38 352,118 438,88 408,168 494,196 420,248 468,322 380,308 354,378 320,318 286,378 260,308 172,322 220,248 146,196 232,168 202,88 288,118"
+            fill="#FFD166"
+            stroke="#1E1B24"
+            strokeWidth="6"
+            opacity="0.9"
+          />
+        </g>
+      )}
+
+      {/* Rockstar Fox Buddy */}
+      <g className={bodyAnim}>
+        <path
+          d="M236 312 C180 302 162 248 202 224 C216 250 230 264 256 276 Z"
+          fill="#FF7B29"
+          stroke="#1E1B24"
+          strokeWidth="7"
+          strokeLinejoin="round"
+        />
+        <path d="M188 242 C188 228 202 222 214 234 C206 244 198 250 188 242 Z" fill="#FFFDF8" />
+
+        <rect x="272" y="314" width="32" height="54" rx="12" fill="#2A2736" stroke="#1E1B24" strokeWidth="7" />
+        <rect x="336" y="314" width="32" height="54" rx="12" fill="#2A2736" stroke="#1E1B24" strokeWidth="7" />
+        <path d="M242 364 C242 350 260 346 306 346 L306 376 L242 376 Z" fill="#FF595E" stroke="#1E1B24" strokeWidth="7" strokeLinejoin="round" />
+        <path d="M398 364 C398 350 380 346 334 346 L334 376 L398 376 Z" fill="#FF595E" stroke="#1E1B24" strokeWidth="7" strokeLinejoin="round" />
+
+        <g className={isS1 ? 'svg-wave-left' : 'svg-pump-left'}>
+          <path
+            d={isS1 ? 'M262 252 L212 226 L204 196' : 'M262 246 L204 188 L194 146'}
+            fill="none"
+            stroke="#1E1B24"
+            strokeWidth="24"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d={isS1 ? 'M262 252 L212 226 L204 196' : 'M262 246 L204 188 L194 146'}
+            fill="none"
+            stroke="#FF7B29"
+            strokeWidth="11"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx={isS1 ? 202 : 192} cy={isS1 ? 190 : 140} r="16" fill="#FFFDF8" stroke="#1E1B24" strokeWidth="6" />
+        </g>
+
+        <g className={isGoal ? 'svg-pump-right' : 'svg-wave-right'}>
+          <path
+            d={isGoal ? 'M378 246 L436 188 L448 144' : 'M378 256 L422 276 L394 294'}
+            fill="none"
+            stroke="#1E1B24"
+            strokeWidth="24"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d={isGoal ? 'M378 246 L436 188 L448 144' : 'M378 256 L422 276 L394 294'}
+            fill="none"
+            stroke="#FF7B29"
+            strokeWidth="11"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {isGoal && (
+            <g transform="translate(448, 122)">
+              <path
+                d="M-24 -28 L24 -28 L18 6 C14 20 -14 20 -18 6 Z"
+                fill="#FFB703"
+                stroke="#1E1B24"
+                strokeWidth="6"
+                strokeLinejoin="round"
+              />
+              <rect x="-8" y="16" width="16" height="14" fill="#FFB703" stroke="#1E1B24" strokeWidth="5" />
+              <rect x="-18" y="28" width="36" height="10" rx="4" fill="#D97706" stroke="#1E1B24" strokeWidth="5" />
+            </g>
+          )}
+        </g>
+
+        <rect x="258" y="222" width="124" height="104" rx="30" fill="#3A86FF" stroke="#1E1B24" strokeWidth="8" />
+        <polygon
+          points="320,236 330,258 354,258 334,272 342,294 320,280 298,294 306,272 286,258 310,258"
+          fill="#FFD166"
+          stroke="#1E1B24"
+          strokeWidth="5"
+        />
+
+        {!isGoal && (
+          <g transform="rotate(-14, 320, 286)">
+            <rect x="234" y="274" width="176" height="36" rx="12" fill="#FF595E" stroke="#1E1B24" strokeWidth="6" />
+            <rect x="260" y="282" width="96" height="20" rx="5" fill="#FFFFFF" stroke="#1E1B24" strokeWidth="4" />
+            <rect x="274" y="282" width="8" height="12" fill="#1E1B24" />
+            <rect x="292" y="282" width="8" height="12" fill="#1E1B24" />
+            <rect x="316" y="282" width="8" height="12" fill="#1E1B24" />
+            <rect x="334" y="282" width="8" height="12" fill="#1E1B24" />
+          </g>
+        )}
+
+        <g>
+          <polygon points="248,144 236,78 296,118" fill="#FF7B29" stroke="#1E1B24" strokeWidth="7" strokeLinejoin="round" />
+          <polygon points="256,132 250,96 282,118" fill="#FFFDF8" />
+          <polygon points="392,144 404,78 344,118" fill="#FF7B29" stroke="#1E1B24" strokeWidth="7" strokeLinejoin="round" />
+          <polygon points="384,132 390,96 358,118" fill="#FFFDF8" />
+          <path d="M236 168 A84 84 0 0 1 404 168" fill="none" stroke="#2EC4B6" strokeWidth="14" strokeLinecap="round" />
+          <ellipse cx="320" cy="172" rx="82" ry="66" fill="#FF7B29" stroke="#1E1B24" strokeWidth="8" />
+          <path
+            d="M242 184 Q282 174 320 194 Q358 174 398 184 C394 222 362 238 320 238 C278 238 246 222 242 184 Z"
+            fill="#FFFDF8"
+            stroke="#1E1B24"
+            strokeWidth="6"
+          />
+          <rect x="220" y="148" width="26" height="48" rx="12" fill="#2EC4B6" stroke="#1E1B24" strokeWidth="6" />
+          <rect x="394" y="148" width="26" height="48" rx="12" fill="#2EC4B6" stroke="#1E1B24" strokeWidth="6" />
+
+          {isS1 ? (
+            <g>
+              <circle cx="290" cy="160" r="11" fill="#1E1B24" />
+              <circle cx="294" cy="156" r="4" fill="#FFFFFF" />
+              <path d="M336 160 Q350 148 364 160" fill="none" stroke="#1E1B24" strokeWidth="7" strokeLinecap="round" />
+            </g>
+          ) : isS2 ? (
+            <g fill="none" stroke="#1E1B24" strokeWidth="7" strokeLinecap="round">
+              <path d="M276 162 Q290 144 304 162" />
+              <path d="M336 162 Q350 144 364 162" />
+            </g>
+          ) : (
+            <g>
+              <polygon
+                points="290,144 295,155 307,155 298,163 301,175 290,168 279,175 282,163 273,155 285,155"
+                fill="#FFD166"
+                stroke="#1E1B24"
+                strokeWidth="4"
+              />
+              <polygon
+                points="350,144 355,155 367,155 358,163 361,175 350,168 339,175 342,163 333,155 345,155"
+                fill="#FFD166"
+                stroke="#1E1B24"
+                strokeWidth="4"
+              />
+            </g>
+          )}
+
+          <ellipse cx="320" cy="184" rx="11" ry="8" fill="#1E1B24" />
+          <path
+            d={isS1 ? 'M296 202 Q320 220 344 202' : 'M292 198 Q320 232 348 198 Z'}
+            fill={isS1 ? 'none' : '#FF595E'}
+            stroke="#1E1B24"
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+      </g>
+
+      {/* Cheering Crowd */}
+      {!isS1 && (
+        <g className="svg-crowd-clap">
+          {crowdXs.map((cx, i) => (
+            <g key={cx} transform={`translate(${cx}, ${442 + (i % 2) * 10})`}>
+              <circle cx="0" cy="0" r="26" fill="#1E1B24" />
+              <path d="M-24 -10 L-34 -44 M24 -10 L34 -44" stroke="#1E1B24" strokeWidth="11" strokeLinecap="round" />
+              {(isS3 || isGoal) && (
+                <line
+                  x1="34"
+                  y1="-44"
+                  x2="40"
+                  y2="-76"
+                  stroke={i % 2 === 0 ? '#FFD166' : '#38B6FF'}
+                  strokeWidth="9"
+                  strokeLinecap="round"
+                />
+              )}
+            </g>
+          ))}
+        </g>
+      )}
+    </svg>
+  );
+}
+
+/* ============================================================================
+   8. BABY DRAGON TRAINER (8–10yo Practice Theme — Hatching, Flapping & Cheering!)
+   ============================================================================ */
+function DragonScene({
+  stage,
+}: {
+  stage: Exclude<UrgencyStage, 'completed'>;
+  pct: number;
+}) {
+  const isEgg = stage === 'calm';
+  const isHatch = stage === 'warning';
+  const isSoar = stage === 'critical';
+  const isMaster = stage === 'overdue';
+  const yLift = isMaster ? -16 : isSoar ? -28 : 0;
+
+  return (
+    <svg viewBox="0 0 640 480" className="cartoon-svg" role="img" aria-label={`Dragon trainer ${stage}`}>
+      <defs>
+        <linearGradient id="drgSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={isMaster ? '#FFE18D' : isSoar ? '#68C5FF' : '#B5ECFF'} />
+          <stop offset="100%" stopColor={isMaster ? '#FFF7DB' : '#E8FFF2'} />
+        </linearGradient>
+      </defs>
+      <rect width="640" height="480" fill="url(#drgSky)" />
+
+      <g fill="#FFFFFF" stroke="#1E1B24" strokeWidth="5" opacity="0.9">
+        <g transform="translate(76, 86)">
+          <circle cx="0" cy="18" r="22" />
+          <circle cx="28" cy="10" r="26" />
+          <circle cx="56" cy="18" r="20" />
+          <rect x="0" y="16" width="56" height="22" stroke="none" />
+        </g>
+        <g transform="translate(476, 114)">
+          <circle cx="0" cy="18" r="20" />
+          <circle cx="26" cy="10" r="24" />
+          <circle cx="52" cy="18" r="18" />
+          <rect x="0" y="16" width="52" height="20" stroke="none" />
+        </g>
+      </g>
+
+      {(isEgg || isHatch) && (
+        <g>
+          <ellipse cx="320" cy="448" rx="350" ry="76" fill="#52C472" stroke="#1E1B24" strokeWidth="7" />
+          <ellipse cx="320" cy="400" rx="126" ry="26" fill="#D4A373" stroke="#1E1B24" strokeWidth="7" />
+        </g>
+      )}
+
+      {(isSoar || isMaster) && (
+        <g className="svg-burst">
+          <circle
+            cx="320"
+            cy="238"
+            r={isMaster ? 168 : 146}
+            fill="none"
+            stroke={isMaster ? '#FFB703' : '#FF8A2B'}
+            strokeWidth="11"
+            strokeDasharray="26 14"
+            opacity="0.8"
+          />
+        </g>
+      )}
+
+      {isEgg ? (
+        <g>
+          <g className="svg-egg-wobble">
+            <ellipse cx="320" cy="282" rx="102" ry="124" fill="#FFFDF8" stroke="#1E1B24" strokeWidth="8" />
+            <circle cx="268" cy="316" r="20" fill="#2EC4B6" stroke="#1E1B24" strokeWidth="5" />
+            <circle cx="368" cy="336" r="16" fill="#FFB703" stroke="#1E1B24" strokeWidth="5" />
+            <circle cx="348" cy="236" r="14" fill="#2EC4B6" stroke="#1E1B24" strokeWidth="5" />
+            <polygon
+              points="244,244 276,222 308,246 338,220 368,244 396,232 394,278 362,288 326,274 286,290 248,278"
+              fill="#1F8A5B"
+              stroke="#1E1B24"
+              strokeWidth="7"
+              strokeLinejoin="round"
+            />
+            <circle cx="294" cy="256" r="13" fill="#FFFFFF" stroke="#1E1B24" strokeWidth="4" />
+            <circle cx="297" cy="256" r="7" fill="#1E1B24" />
+            <circle cx="346" cy="256" r="13" fill="#FFFFFF" stroke="#1E1B24" strokeWidth="4" />
+            <circle cx="343" cy="256" r="7" fill="#1E1B24" />
+            <g className="svg-wave-right">
+              <path d="M396 254 L448 220" stroke="#1E1B24" strokeWidth="24" strokeLinecap="round" />
+              <path d="M396 254 L448 220" stroke="#34C759" strokeWidth="12" strokeLinecap="round" />
+              <circle cx="452" cy="216" r="16" fill="#34C759" stroke="#1E1B24" strokeWidth="6" />
+            </g>
+          </g>
+          <text className="svg-note-a" x="176" y="190" fontSize="34">
+            ✨
+          </text>
+          <text className="svg-note-b" x="456" y="170" fontSize="34">
+            ✨
+          </text>
+        </g>
+      ) : (
+        <g>
+          <g
+            transform={`translate(0, ${yLift})`}
+            className={isMaster ? 'svg-hero-bounce' : isSoar ? 'svg-cheer-fast' : 'svg-cheer-hop'}
+          >
+            {isMaster && (
+              <path
+                d="M248 224 C172 256 154 344 196 382 L444 382 C486 344 468 256 392 224 Z"
+                fill="#FF595E"
+                stroke="#1E1B24"
+                strokeWidth="7"
+                strokeLinejoin="round"
+              />
+            )}
+
+            <g className="svg-wing-left">
+              <path
+                d="M250 240 C168 184 114 214 128 292 C164 274 196 286 244 294 Z"
+                fill="#2EC4B6"
+                stroke="#1E1B24"
+                strokeWidth="7"
+                strokeLinejoin="round"
+              />
+              <path d="M244 252 L148 242" stroke="#1E1B24" strokeWidth="5" strokeLinecap="round" />
+            </g>
+            <g className="svg-wing-right">
+              <path
+                d="M390 240 C472 184 526 214 512 292 C476 274 444 286 396 294 Z"
+                fill="#2EC4B6"
+                stroke="#1E1B24"
+                strokeWidth="7"
+                strokeLinejoin="round"
+              />
+              <path d="M396 252 L492 242" stroke="#1E1B24" strokeWidth="5" strokeLinecap="round" />
+            </g>
+
+            <path d="M388 326 C446 334 468 298 446 274" fill="none" stroke="#1E1B24" strokeWidth="22" strokeLinecap="round" />
+            <path d="M388 326 C446 334 468 298 446 274" fill="none" stroke="#34C759" strokeWidth="10" strokeLinecap="round" />
+            {(isSoar || isMaster) && (
+              <path className="svg-spark" d="M446 274 Q474 242 456 214 Q434 242 446 274 Z" fill="#FFB703" stroke="#1E1B24" strokeWidth="5" />
+            )}
+
+            <ellipse cx="276" cy="366" rx="28" ry="20" fill="#34C759" stroke="#1E1B24" strokeWidth="7" />
+            <ellipse cx="364" cy="366" rx="28" ry="20" fill="#34C759" stroke="#1E1B24" strokeWidth="7" />
+
+            <ellipse cx="320" cy="296" rx="78" ry="74" fill="#34C759" stroke="#1E1B24" strokeWidth="8" />
+            <ellipse cx="320" cy="306" rx="48" ry="54" fill="#FFE66D" stroke="#1E1B24" strokeWidth="5" />
+            <line x1="282" y1="290" x2="358" y2="290" stroke="#E0A800" strokeWidth="4" />
+            <line x1="278" y1="316" x2="362" y2="316" stroke="#E0A800" strokeWidth="4" />
+
+            <g className="svg-pump-left">
+              <path d="M254 268 L206 216" stroke="#1E1B24" strokeWidth="22" strokeLinecap="round" />
+              <path d="M254 268 L206 216" stroke="#34C759" strokeWidth="10" strokeLinecap="round" />
+              <circle cx="202" cy="210" r="15" fill="#34C759" stroke="#1E1B24" strokeWidth="6" />
+            </g>
+            <g className="svg-pump-right">
+              <path d="M386 268 L434 216" stroke="#1E1B24" strokeWidth="22" strokeLinecap="round" />
+              <path d="M386 268 L434 216" stroke="#34C759" strokeWidth="10" strokeLinecap="round" />
+              <circle cx="438" cy="210" r="15" fill="#34C759" stroke="#1E1B24" strokeWidth="6" />
+            </g>
+
+            <g>
+              <polygon points="274,142 254,96 298,126" fill="#FFD166" stroke="#1E1B24" strokeWidth="6" strokeLinejoin="round" />
+              <polygon points="366,142 386,96 342,126" fill="#FFD166" stroke="#1E1B24" strokeWidth="6" strokeLinejoin="round" />
+              {isMaster && (
+                <polygon
+                  points="282,126 292,76 312,106 320,66 328,106 348,76 358,126"
+                  fill="#FFB703"
+                  stroke="#1E1B24"
+                  strokeWidth="6"
+                  strokeLinejoin="round"
+                />
+              )}
+
+              <ellipse cx="320" cy="184" rx="76" ry="62" fill="#34C759" stroke="#1E1B24" strokeWidth="8" />
+              {isHatch ? (
+                <g>
+                  <circle cx="290" cy="172" r="15" fill="#FFFFFF" stroke="#1E1B24" strokeWidth="5" />
+                  <circle cx="293" cy="172" r="8" fill="#1E1B24" />
+                  <circle cx="296" cy="168" r="3" fill="#FFFFFF" />
+                  <circle cx="350" cy="172" r="15" fill="#FFFFFF" stroke="#1E1B24" strokeWidth="5" />
+                  <circle cx="347" cy="172" r="8" fill="#1E1B24" />
+                  <circle cx="350" cy="168" r="3" fill="#FFFFFF" />
+                </g>
+              ) : (
+                <g>
+                  <polygon
+                    points="290,154 295,165 307,165 298,173 301,185 290,178 279,185 282,173 273,165 285,165"
+                    fill="#FFD166"
+                    stroke="#1E1B24"
+                    strokeWidth="4"
+                  />
+                  <polygon
+                    points="350,154 355,165 367,165 358,173 361,185 350,178 339,185 342,173 333,165 345,165"
+                    fill="#FFD166"
+                    stroke="#1E1B24"
+                    strokeWidth="4"
+                  />
+                </g>
+              )}
+              <path d="M286 206 Q320 242 354 206 Z" fill="#FF595E" stroke="#1E1B24" strokeWidth="6" strokeLinejoin="round" />
+              <polygon points="298,208 306,220 314,208" fill="#FFFFFF" />
+              <polygon points="326,208 334,220 342,208" fill="#FFFFFF" />
+            </g>
+          </g>
+
+          <text className="svg-note-a" x="150" y="180" fontSize="36">
+            {isMaster ? '🏆' : '🔥'}
+          </text>
+          <text className="svg-note-b" x="470" y="164" fontSize="36">
+            {isMaster ? '🎉' : '⭐'}
+          </text>
+        </g>
+      )}
+    </svg>
+  );
+}
+
+/* ============================================================================
+   9. TURBO SKATER (8–10yo Practice Theme — Big Air Tricks & #1 Champion Podium!)
+   ============================================================================ */
+function SkateScene({
+  stage,
+}: {
+  stage: Exclude<UrgencyStage, 'completed'>;
+  pct: number;
+}) {
+  const isRoll = stage === 'calm';
+  const isAir = stage === 'warning';
+  const isMega = stage === 'critical';
+  const isWin = stage === 'overdue';
+  const liftY = isMega ? -56 : isAir ? -26 : 0;
+
+  return (
+    <svg viewBox="0 0 640 480" className="cartoon-svg" role="img" aria-label={`Turbo skater ${stage}`}>
+      <defs>
+        <linearGradient id="skBg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={isWin ? '#FFE082' : isMega ? '#3A86FF' : '#8AD4FF'} />
+          <stop offset="100%" stopColor={isWin ? '#FFF8E1' : '#FFF3DC'} />
+        </linearGradient>
+      </defs>
+      <rect width="640" height="480" fill="url(#skBg)" />
+
+      {(isAir || isMega) && (
+        <g stroke={isMega ? '#FFD166' : '#FFFFFF'} strokeWidth="7" strokeLinecap="round" opacity="0.75">
+          <line x1="70" y1="120" x2="180" y2="120" />
+          <line x1="450" y1="150" x2="580" y2="150" />
+          <line x1="90" y1="260" x2="170" y2="260" />
+          <line x1="470" y1="290" x2="565" y2="290" />
+        </g>
+      )}
+
+      {isWin ? (
+        <g>
+          <g stroke="#1E1B24" strokeWidth="7" strokeLinejoin="round">
+            <rect x="0" y="420" width="640" height="60" fill="#52C472" />
+            <rect x="210" y="344" width="220" height="82" rx="14" fill="#FFB703" />
+            <text
+              x="320"
+              y="402"
+              textAnchor="middle"
+              fontFamily="ui-rounded, sans-serif"
+              fontWeight="900"
+              fontSize="44"
+              fill="#FFFFFF"
+              stroke="#1E1B24"
+              strokeWidth="3"
+            >
+              #1
+            </text>
+          </g>
+          <g className="svg-burst">
+            <polygon
+              points="122,124 134,154 166,154 140,172 150,204 122,184 94,204 104,172 78,154 110,154"
+              fill="#FFD166"
+              stroke="#1E1B24"
+              strokeWidth="5"
+            />
+            <polygon
+              points="518,124 530,154 562,154 536,172 546,204 518,184 490,204 500,172 474,154 506,154"
+              fill="#FF595E"
+              stroke="#1E1B24"
+              strokeWidth="5"
+            />
+          </g>
+        </g>
+      ) : (
+        <g>
+          <path d="M0 326 Q140 422 320 422 Q500 422 640 326 L640 480 L0 480 Z" fill="#6F7D94" stroke="#1E1B24" strokeWidth="8" />
+          <path d="M0 326 Q140 422 320 422 Q500 422 640 326" fill="none" stroke="#FFD166" strokeWidth="10" />
+        </g>
+      )}
+
+      {isMega && (
+        <ellipse
+          className="svg-burst"
+          cx="320"
+          cy="240"
+          rx="152"
+          ry="120"
+          fill="none"
+          stroke="#FFD166"
+          strokeWidth="11"
+          strokeDasharray="24 14"
+        />
+      )}
+
+      <g
+        transform={`translate(0, ${liftY})`}
+        className={isWin ? 'svg-hero-bounce' : isMega ? 'svg-skate-tilt' : isAir ? 'svg-cheer-fast' : 'svg-cheer-hop'}
+      >
+        {!isWin && (
+          <g transform="translate(0, 8)">
+            {(isAir || isMega) && (
+              <path className="svg-spark" d="M168 370 L236 356 L236 382 Z" fill="#38B6FF" stroke="#1E1B24" strokeWidth="5" />
+            )}
+            <rect x="218" y="352" width="204" height="24" rx="12" fill="#FF595E" stroke="#1E1B24" strokeWidth="7" />
+            <circle cx="258" cy="384" r="14" fill="#FFD166" stroke="#1E1B24" strokeWidth="6" />
+            <circle cx="382" cy="384" r="14" fill="#FFD166" stroke="#1E1B24" strokeWidth="6" />
+          </g>
+        )}
+
+        <path d="M292 298 L272 346" stroke="#1E1B24" strokeWidth="24" strokeLinecap="round" />
+        <path d="M292 298 L272 346" stroke="#2A2736" strokeWidth="11" strokeLinecap="round" />
+        <path d="M348 298 L368 346" stroke="#1E1B24" strokeWidth="24" strokeLinecap="round" />
+        <path d="M348 298 L368 346" stroke="#2A2736" strokeWidth="11" strokeLinecap="round" />
+
+        <g className={isRoll ? 'svg-wave-left' : 'svg-pump-left'}>
+          <path d="M266 232 L204 188 L192 148" fill="none" stroke="#1E1B24" strokeWidth="24" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M266 232 L204 188 L192 148" fill="none" stroke="#2EC4B6" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="190" cy="142" r="15" fill="#FFFDF8" stroke="#1E1B24" strokeWidth="6" />
+        </g>
+        <g className={isRoll ? 'svg-wave-right' : 'svg-pump-right'}>
+          <path d="M374 232 L436 188 L448 148" fill="none" stroke="#1E1B24" strokeWidth="24" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M374 232 L436 188 L448 148" fill="none" stroke="#2EC4B6" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="450" cy="142" r="15" fill="#FFFDF8" stroke="#1E1B24" strokeWidth="6" />
+          {isWin && (
+            <g>
+              <circle cx="450" cy="108" r="24" fill="#FFB703" stroke="#1E1B24" strokeWidth="6" />
+              <text x="450" y="117" textAnchor="middle" fontSize="22" fontWeight="900" fill="#FFFFFF">
+                ★
+              </text>
+            </g>
+          )}
+        </g>
+
+        <rect x="262" y="212" width="116" height="96" rx="28" fill="#2EC4B6" stroke="#1E1B24" strokeWidth="8" />
+        <polygon points="326,226 300,264 322,264 312,296 344,254 322,254" fill="#FFD166" stroke="#1E1B24" strokeWidth="5" strokeLinejoin="round" />
+
+        <g>
+          <polygon points="258,128 248,78 292,108" fill="#4B485C" stroke="#1E1B24" strokeWidth="7" strokeLinejoin="round" />
+          <polygon points="382,128 392,78 348,108" fill="#4B485C" stroke="#1E1B24" strokeWidth="7" strokeLinejoin="round" />
+          <circle cx="320" cy="162" r="64" fill="#FFFDF8" stroke="#1E1B24" strokeWidth="8" />
+          <path d="M254 150 C258 96 382 96 386 150 Z" fill="#3A86FF" stroke="#1E1B24" strokeWidth="8" strokeLinejoin="round" />
+          <rect x="278" y="112" width="38" height="24" rx="10" fill="#FFD166" stroke="#1E1B24" strokeWidth="5" />
+          <rect x="324" y="112" width="38" height="24" rx="10" fill="#FFD166" stroke="#1E1B24" strokeWidth="5" />
+          {isMega || isWin ? (
+            <g>
+              <polygon
+                points="294,154 299,164 310,164 301,171 304,182 294,175 284,182 287,171 278,164 289,164"
+                fill="#FFB703"
+                stroke="#1E1B24"
+                strokeWidth="3.5"
+              />
+              <polygon
+                points="346,154 351,164 362,164 353,171 356,182 346,175 336,182 339,171 330,164 341,164"
+                fill="#FFB703"
+                stroke="#1E1B24"
+                strokeWidth="3.5"
+              />
+            </g>
+          ) : (
+            <g>
+              <circle cx="294" cy="168" r="9" fill="#1E1B24" />
+              <circle cx="297" cy="165" r="3.5" fill="#FFFFFF" />
+              <circle cx="346" cy="168" r="9" fill="#1E1B24" />
+              <circle cx="349" cy="165" r="3.5" fill="#FFFFFF" />
+            </g>
+          )}
+          <path d="M294 190 Q320 218 346 190 Z" fill="#FF595E" stroke="#1E1B24" strokeWidth="6" strokeLinejoin="round" />
+        </g>
+      </g>
+
+      <text className="svg-note-a" x="148" y="170" fontSize="34">
+        ⚡
+      </text>
+      <text className="svg-note-b" x="474" y="160" fontSize="34">
+        🌟
+      </text>
+    </svg>
+  );
+}
+
 

@@ -1,3 +1,4 @@
+import { PRACTICE_THEMES } from '../data/themes';
 import type { DailyHistoryMap, DailyProgressRecord, Task } from '../types';
 
 export function getLocalDateKey(input: Date | number = new Date()): string {
@@ -86,14 +87,25 @@ export function buildDailyRecord(
 }
 
 export function resetTasksForNewDay(tasks: Task[]): Task[] {
-  return tasks.map((t) => ({
-    ...t,
-    status: 'queued',
-    startedAt: undefined,
-    deadline: undefined,
-    completedAt: undefined,
-    targetClockMs: undefined,
-  }));
+  return tasks.map((t, idx) => {
+    let nextTheme = t.theme;
+    if (t.mode === 'practice') {
+      const curIdx = PRACTICE_THEMES.indexOf(t.theme);
+      nextTheme =
+        curIdx >= 0
+          ? PRACTICE_THEMES[(curIdx + 1) % PRACTICE_THEMES.length]
+          : PRACTICE_THEMES[idx % PRACTICE_THEMES.length];
+    }
+    return {
+      ...t,
+      theme: nextTheme,
+      status: 'queued',
+      startedAt: undefined,
+      deadline: undefined,
+      completedAt: undefined,
+      targetClockMs: undefined,
+    };
+  });
 }
 
 export function calculateStreak(history: DailyHistoryMap, todayKey: string): number {

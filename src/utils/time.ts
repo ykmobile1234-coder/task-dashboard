@@ -68,7 +68,9 @@ export function getTaskTimeStatus(task: Task, nowMs: number): TaskTimeStatus {
     imageSrc: getThemeImageForStage(task.theme, stage),
     caption: meta.captions[stage],
     bubbleText:
-      stage === 'warning' || stage === 'critical' || stage === 'overdue'
+      stage === 'calm'
+        ? meta.bubbles.calm ?? null
+        : stage === 'warning' || stage === 'critical' || stage === 'overdue'
         ? meta.bubbles[stage]
         : null,
   };

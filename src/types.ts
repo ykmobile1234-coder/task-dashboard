@@ -1,4 +1,13 @@
-export type FunnyTheme = 'bomb' | 'water' | 'volcano' | 'dino' | 'rocket' | 'levelup';
+export type FunnyTheme =
+  | 'bomb'
+  | 'water'
+  | 'volcano'
+  | 'dino'
+  | 'rocket'
+  | 'levelup'
+  | 'concert'
+  | 'dragon'
+  | 'skate';
 
 export type TaskMode = 'deadline' | 'practice';
 

@@ -2329,15 +2329,276 @@ body.is-dragging-task {
   color: #4a3000;
 }
 
+.comic-bubble.practice-start {
+  background: #e8f5ff;
+  color: #164e9e;
+}
+
 .comic-bubble.practice-cheer {
   background: #3a86ff;
   color: #ffffff;
+  animation: bubble-pop 1.1s ease-in-out infinite;
+}
+
+.comic-bubble.practice-hype {
+  background: #ff9f1c;
+  color: #1e1b24;
+  animation: bubble-pop 0.8s ease-in-out infinite;
 }
 
 .comic-bubble.practice-goal {
   background: #ffb703;
   color: #2d232e;
-  animation: bubble-pop 0.8s ease-in-out infinite;
+  animation: bubble-pop 0.7s ease-in-out infinite;
+}
+
+/* Expressive Practice Acting & Encouragement Animations */
+.svg-cheer-hop {
+  animation: cheer-hop 1.15s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.svg-cheer-fast {
+  animation: cheer-hop 0.68s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.svg-hero-bounce {
+  animation: hero-bounce 0.85s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.svg-float-gentle {
+  animation: float-gentle 2.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.svg-egg-wobble {
+  animation: egg-wobble 1.1s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.svg-wave-left {
+  animation: wave-left 0.75s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: right bottom;
+}
+.svg-wave-right {
+  animation: wave-right 0.75s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: left bottom;
+}
+.svg-pump-left {
+  animation: pump-arm 0.58s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: right bottom;
+}
+.svg-pump-right {
+  animation: pump-arm 0.58s ease-in-out 0.28s infinite;
+  transform-box: fill-box;
+  transform-origin: left bottom;
+}
+.svg-wing-left {
+  animation: wing-left 0.5s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: right center;
+}
+.svg-wing-right {
+  animation: wing-right 0.5s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+.svg-note-a {
+  animation: note-float 1.9s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.svg-note-b {
+  animation: note-float 1.9s ease-in-out 0.65s infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.svg-note-c {
+  animation: note-float 1.9s ease-in-out 1.25s infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.svg-eq-1 {
+  animation: eq-bounce 0.55s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.svg-eq-2 {
+  animation: eq-bounce 0.48s ease-in-out 0.15s infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.svg-eq-3 {
+  animation: eq-bounce 0.62s ease-in-out 0.3s infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.svg-crowd-clap {
+  animation: crowd-clap 0.65s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.svg-skate-tilt {
+  animation: skate-tilt 1.05s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes cheer-hop {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  40% {
+    transform: translateY(-10px) scaleY(1.03);
+  }
+  70% {
+    transform: translateY(2px) scaleY(0.97);
+  }
+}
+
+@keyframes hero-bounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  45% {
+    transform: translateY(-14px) scale(1.04);
+  }
+  75% {
+    transform: translateY(2px) scale(0.98);
+  }
+}
+
+@keyframes float-gentle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes egg-wobble {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-6deg);
+  }
+  40% {
+    transform: rotate(6deg);
+  }
+  60% {
+    transform: rotate(-3deg);
+  }
+  80% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes wave-left {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-20deg);
+  }
+}
+
+@keyframes wave-right {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(20deg);
+  }
+}
+
+@keyframes pump-arm {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-11px) rotate(-8deg);
+  }
+}
+
+@keyframes wing-left {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-24deg);
+  }
+}
+
+@keyframes wing-right {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(24deg);
+  }
+}
+
+@keyframes note-float {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.85);
+  }
+  30% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) scale(1.12);
+  }
+}
+
+@keyframes eq-bounce {
+  0%,
+  100% {
+    transform: scaleY(0.5);
+  }
+  50% {
+    transform: scaleY(1.15);
+  }
+}
+
+@keyframes crowd-clap {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes skate-tilt {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(5deg);
+  }
 }
 
 .stage-meter-fill.practice-go {

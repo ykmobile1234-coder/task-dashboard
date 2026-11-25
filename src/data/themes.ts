@@ -16,7 +16,7 @@ export interface ThemeMeta {
     boom: string;
   };
   captions: Record<UrgencyStage, string>;
-  bubbles: Record<'warning' | 'critical' | 'overdue', string>;
+  bubbles: Partial<Record<'calm', string>> & Record<'warning' | 'critical' | 'overdue', string>;
 }
 
 export const FUNNY_THEMES: Record<FunnyTheme, ThemeMeta> = {
@@ -129,6 +129,78 @@ export const FUNNY_THEMES: Record<FunnyTheme, ThemeMeta> = {
       overdue: 'ROOOAR!! 🦖',
     },
   },
+  concert: {
+    id: 'concert',
+    name: 'Rockstar Stage',
+    shortName: 'Rockstar',
+    emoji: '🎸',
+    mode: 'practice',
+    stageBg: '#FFEBF5',
+    accent: '#FF66C4',
+    accentDark: '#C93A95',
+    images: { calm: '', panic: '', boom: '' },
+    captions: {
+      calm: 'Warming up on stage — awesome start!',
+      warning: 'The crowd is clapping for you — keep playing!',
+      critical: 'Full laser show — almost a standing ovation!',
+      overdue: 'Goal reached! Total Rockstar!',
+      completed: 'Mission complete!',
+    },
+    bubbles: {
+      calm: 'YOU GOT THIS! 🎵',
+      warning: 'CROWD LOVES IT! 🎶',
+      critical: 'ENCORE!! 🌟',
+      overdue: 'SUPERSTAR!! 🏆',
+    },
+  },
+  dragon: {
+    id: 'dragon',
+    name: 'Dragon Trainer',
+    shortName: 'Dragon',
+    emoji: '🐉',
+    mode: 'practice',
+    stageBg: '#E8FFF2',
+    accent: '#34C759',
+    accentDark: '#1F8A5B',
+    images: { calm: '', panic: '', boom: '' },
+    captions: {
+      calm: 'Your dragon egg is waking up — keep going!',
+      warning: 'Dragon hatched and cheering you on!',
+      critical: 'Soaring through the clouds — so close!',
+      overdue: 'Goal reached! Legendary Dragon Master!',
+      completed: 'Mission complete!',
+    },
+    bubbles: {
+      calm: "LET'S GO!! 🥚",
+      warning: 'WINGS UP! 🐉',
+      critical: 'SOARING HIGH!! 🔥',
+      overdue: 'DRAGON MASTER!! 🏆',
+    },
+  },
+  skate: {
+    id: 'skate',
+    name: 'Turbo Skater',
+    shortName: 'Skater',
+    emoji: '🛹',
+    mode: 'practice',
+    stageBg: '#FFF3DC',
+    accent: '#3A86FF',
+    accentDark: '#2163CC',
+    images: { calm: '', panic: '', boom: '' },
+    captions: {
+      calm: 'Dropping into the ramp — nice focus!',
+      warning: 'Catching air! Keep that combo going!',
+      critical: 'Mega 360 boost trick — finish strong!',
+      overdue: 'Goal reached! #1 Champion!',
+      completed: 'Mission complete!',
+    },
+    bubbles: {
+      calm: 'ROLLING OUT! 🛹',
+      warning: 'NICE COMBO! ⚡',
+      critical: 'UNSTOPPABLE!! 💥',
+      overdue: 'LEGENDARY!! 🏅',
+    },
+  },
   rocket: {
     id: 'rocket',
     name: 'Space Rocket',
@@ -140,45 +212,47 @@ export const FUNNY_THEMES: Record<FunnyTheme, ThemeMeta> = {
     accentDark: '#2163CC',
     images: { calm: '', panic: '', boom: '' },
     captions: {
-      calm: 'Awesome start — keep going!',
-      warning: 'Liftoff! You are doing great!',
-      critical: 'Almost in orbit — keep it up!',
+      calm: 'Astro-buddy is cheering — engines warming up!',
+      warning: 'Liftoff! You are doing awesome!',
+      critical: 'Zooming past planets — almost there!',
       overdue: 'Goal reached! Space Legend!',
       completed: 'Mission complete!',
     },
     bubbles: {
-      warning: 'KEEP GOING! 🚀',
-      critical: 'ALMOST THERE! ⭐',
-      overdue: 'GOAL REACHED! 🏆',
+      calm: '3... 2... 1... 🚀',
+      warning: 'LIFTOFF!! KEEP GOING!',
+      critical: 'ALMOST IN ORBIT! ⭐',
+      overdue: 'MOON LANDING!! 🏆',
     },
   },
   levelup: {
     id: 'levelup',
     name: 'Power-Up Bot',
     shortName: 'Level Up',
-    emoji: '🏆',
+    emoji: '🤖',
     mode: 'practice',
     stageBg: '#E4FAF4',
     accent: '#2EC4B6',
     accentDark: '#1D9A8E',
     images: { calm: '', panic: '', boom: '' },
     captions: {
-      calm: 'Powering up — nice start!',
-      warning: 'Level 2! Keep going!',
-      critical: 'Supercharged — almost max!',
-      overdue: 'Max Level! Champion!',
+      calm: 'Bot is cheering you on — great start!',
+      warning: 'Level 2 unlocked! Keep pumping!',
+      critical: 'Supercharged hero mode — almost max!',
+      overdue: 'Max Level! Unstoppable Champion!',
       completed: 'Mission complete!',
     },
     bubbles: {
-      warning: 'LEVEL UP! ⚡',
-      critical: 'SUPERSTAR!! 🌟',
-      overdue: 'CHAMPION!! 🏆',
+      calm: 'POWERING UP! ⚡',
+      warning: 'LEVEL UP!! 💪',
+      critical: 'SUPERCHARGED!! 🌟',
+      overdue: 'MAX LEVEL!! 🏆',
     },
   },
 };
 
 export const DEADLINE_THEMES: FunnyTheme[] = ['bomb', 'water', 'volcano', 'dino'];
-export const PRACTICE_THEMES: FunnyTheme[] = ['rocket', 'levelup'];
+export const PRACTICE_THEMES: FunnyTheme[] = ['concert', 'dragon', 'skate', 'rocket', 'levelup'];
 
 export function createDemoTasks(): Task[] {
   return [
@@ -206,7 +280,7 @@ export function createDemoTasks(): Task[] {
       id: 'demo-piano-3',
       title: 'Play Piano',
       emoji: '🎹',
-      theme: 'rocket',
+      theme: 'concert',
       mode: 'practice',
       stars: 1,
       durationSeconds: 15 * 60,
@@ -236,7 +310,7 @@ export function createDemoTasks(): Task[] {
       id: 'demo-read-6',
       title: 'Read a Book',
       emoji: '📚',
-      theme: 'levelup',
+      theme: 'dragon',
       mode: 'practice',
       stars: 1,
       durationSeconds: 20 * 60,

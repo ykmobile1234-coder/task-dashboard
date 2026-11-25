@@ -64,7 +64,11 @@ export function SingleTaskStage({
   const bubbleClass = isPractice
     ? status.stage === 'overdue'
       ? 'practice-goal'
-      : 'practice-cheer'
+      : status.stage === 'critical'
+      ? 'practice-hype'
+      : status.stage === 'warning'
+      ? 'practice-cheer'
+      : 'practice-start'
     : status.stage;
 
   return (
