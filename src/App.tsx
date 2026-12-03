@@ -362,9 +362,7 @@ export default function App() {
       )
     );
     setViewingTaskId(null);
-    showToast(
-      timedOut ? `Stopped "${task.title}" (Time ran out — no ⭐)` : `Stopped "${task.title}"`
-    );
+    showToast(timedOut ? `⏰ "${task.title}" — time ran out` : `Stopped "${task.title}"`);
   };
 
   const handleToggleComplete = (task: Task) => {
@@ -391,7 +389,7 @@ export default function App() {
       if (timedOut) {
         setTodayRewardedKeys((prev) => mergeRewardedKeys(prev, getTaskRewardKeys(task)));
         playTap(settings.soundEnabled);
-        showToast(`⏰ "${task.title}" done — time ran out, no ⭐`);
+        showToast(`⏰ "${task.title}" done — time ran out`);
       } else if (!alreadyEarned) {
         setStars((s) => s + 1);
         setTodayRewardedKeys((prev) => mergeRewardedKeys(prev, getTaskRewardKeys(task)));

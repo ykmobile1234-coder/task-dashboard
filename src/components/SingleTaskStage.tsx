@@ -216,9 +216,7 @@ export function SingleTaskStage({
           </div>
 
           {!isDone && !isPractice && status.remainingMs <= 0 ? (
-            <p className="rewarded-today-note is-missed">
-              ⏰ Time ran out — star can&apos;t be claimed
-            </p>
+            <p className="rewarded-today-note is-missed">⏰ Time ran out</p>
           ) : alreadyRewardedToday ? (
             <p className="rewarded-today-note">⭐ Today&apos;s star already settled</p>
           ) : null}
