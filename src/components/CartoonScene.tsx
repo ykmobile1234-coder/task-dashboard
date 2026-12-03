@@ -946,13 +946,13 @@ function RocketScene({
   const isNear = stage === 'critical';
   const isGoal = stage === 'overdue';
 
-  const rocketY = isGoal
-    ? 10
+  const rocketCenterY = isGoal
+    ? 194
     : isStart
-    ? 34 - (pct / 38) * 14
+    ? 188 - (pct / 38) * 14
     : isMid
-    ? 14 - ((pct - 38) / 34) * 28
-    : -14 - ((pct - 72) / 28) * 18;
+    ? 174 - ((pct - 38) / 34) * 24
+    : 150 - ((pct - 72) / 28) * 18;
 
   return (
     <svg viewBox="0 0 640 480" className="cartoon-svg" role="img" aria-label={`Space rocket ${stage}`}>
@@ -1011,8 +1011,8 @@ function RocketScene({
       {/* Launchpad (Start) or Moon Surface (Goal) */}
       {isStart && (
         <g stroke="#1E1B24" strokeWidth="6" strokeLinejoin="round">
-          <rect x="0" y="408" width="640" height="72" fill="#52C472" />
-          <rect x="176" y="388" width="288" height="26" rx="10" fill="#6F7D94" />
+          <rect x="0" y="316" width="640" height="164" fill="#52C472" />
+          <rect x="200" y="294" width="240" height="24" rx="10" fill="#6F7D94" />
         </g>
       )}
 
@@ -1034,9 +1034,10 @@ function RocketScene({
               strokeWidth="5"
             />
           </g>
-          <ellipse cx="320" cy="456" rx="340" ry="92" fill="#E6ECF5" stroke="#1E1B24" strokeWidth="7" />
-          <ellipse cx="182" cy="420" rx="34" ry="12" fill="#CBD5E3" stroke="#1E1B24" strokeWidth="4" />
-          <g transform="translate(464, 286)">
+          <ellipse cx="320" cy="436" rx="355" ry="118" fill="#E6ECF5" stroke="#1E1B24" strokeWidth="7" />
+          <ellipse cx="156" cy="396" rx="36" ry="12" fill="#CBD5E3" stroke="#1E1B24" strokeWidth="4" />
+          <ellipse cx="490" cy="404" rx="40" ry="13" fill="#CBD5E3" stroke="#1E1B24" strokeWidth="4" />
+          <g transform="translate(470, 236)">
             <line x1="0" y1="0" x2="0" y2="112" stroke="#1E1B24" strokeWidth="8" strokeLinecap="round" />
             <path d="M4 6 L84 22 L4 52 Z" fill="#FFB703" stroke="#1E1B24" strokeWidth="6" strokeLinejoin="round" />
             <circle cx="34" cy="27" r="8" fill="#FFFFFF" />
@@ -1044,101 +1045,100 @@ function RocketScene({
         </g>
       )}
 
-      {/* Rocket */}
-      <g
-        transform={`translate(${isStart || isGoal ? -46 : 0}, ${rocketY})`}
-        className={isGoal ? 'svg-float-gentle' : isNear ? 'svg-cheer-fast' : 'svg-cheer-hop'}
-      >
-        {!isGoal && (
-          <g className="svg-spark">
-            <path
-              d={
-                isNear
-                  ? 'M280 340 Q320 468 360 340 Z'
-                  : isMid
-                  ? 'M288 340 Q320 432 352 340 Z'
-                  : 'M298 340 Q320 382 342 340 Z'
-              }
-              fill={isNear ? '#38B6FF' : '#FF6B4A'}
-              stroke="#1E1B24"
-              strokeWidth="6"
-              strokeLinejoin="round"
-            />
-            <path
-              d={isNear ? 'M296 340 Q320 428 344 340 Z' : 'M302 340 Q320 398 338 340 Z'}
-              fill="#FFE66D"
-            />
-          </g>
-        )}
+      {/* Rocket (outer group handles position/scale, inner group handles CSS animation cleanly) */}
+      <g transform={`translate(320, ${rocketCenterY}) scale(0.76) translate(-320, -210)`}>
+        <g className={isGoal ? 'svg-float-gentle' : isNear ? 'svg-cheer-fast' : 'svg-cheer-hop'}>
+          {!isGoal && (
+            <g className="svg-spark">
+              <path
+                d={
+                  isNear
+                    ? 'M280 340 Q320 448 360 340 Z'
+                    : isMid
+                    ? 'M288 340 Q320 416 352 340 Z'
+                    : 'M298 340 Q320 374 342 340 Z'
+                }
+                fill={isNear ? '#38B6FF' : '#FF6B4A'}
+                stroke="#1E1B24"
+                strokeWidth="6"
+                strokeLinejoin="round"
+              />
+              <path
+                d={isNear ? 'M296 340 Q320 414 344 340 Z' : 'M302 340 Q320 388 338 340 Z'}
+                fill="#FFE66D"
+              />
+            </g>
+          )}
 
-        <path d="M254 274 L204 348 L266 334 Z" fill="#FF595E" stroke="#1E1B24" strokeWidth="7" strokeLinejoin="round" />
-        <path d="M386 274 L436 348 L374 334 Z" fill="#FF595E" stroke="#1E1B24" strokeWidth="7" strokeLinejoin="round" />
-        <path d="M284 328 L274 348 L366 348 L356 328 Z" fill="#5D6B82" stroke="#1E1B24" strokeWidth="7" strokeLinejoin="round" />
-        <path
-          d="M320 74 C378 130 392 224 382 328 L258 328 C248 224 262 130 320 74 Z"
-          fill="#FFFFFF"
-          stroke="#1E1B24"
-          strokeWidth="8"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M320 74 C348 102 366 134 374 162 L266 162 C274 134 292 102 320 74 Z"
-          fill="#FF595E"
-          stroke="#1E1B24"
-          strokeWidth="7"
-          strokeLinejoin="round"
-        />
-        <rect x="258" y="294" width="124" height="20" fill="#3A86FF" stroke="#1E1B24" strokeWidth="6" />
-        <circle cx="320" cy="228" r="46" fill="#5D6B82" stroke="#1E1B24" strokeWidth="7" />
-        <circle cx="320" cy="228" r="35" fill="#7BDFF2" stroke="#1E1B24" strokeWidth="5" />
-        <circle cx="308" cy="222" r="6" fill="#1E1B24" />
-        <circle cx="332" cy="222" r="6" fill="#1E1B24" />
-        <path
-          d={isNear || isGoal ? 'M302 238 Q320 258 338 238 Z' : 'M304 238 Q320 252 336 238'}
-          fill={isNear || isGoal ? '#FF595E' : 'none'}
-          stroke="#1E1B24"
-          strokeWidth="5"
-          strokeLinecap="round"
-        />
+          <path d="M254 274 L204 348 L266 334 Z" fill="#FF595E" stroke="#1E1B24" strokeWidth="7" strokeLinejoin="round" />
+          <path d="M386 274 L436 348 L374 334 Z" fill="#FF595E" stroke="#1E1B24" strokeWidth="7" strokeLinejoin="round" />
+          <path d="M284 328 L274 348 L366 348 L356 328 Z" fill="#5D6B82" stroke="#1E1B24" strokeWidth="7" strokeLinejoin="round" />
+          <path
+            d="M320 74 C378 130 392 224 382 328 L258 328 C248 224 262 130 320 74 Z"
+            fill="#FFFFFF"
+            stroke="#1E1B24"
+            strokeWidth="8"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M320 74 C348 102 366 134 374 162 L266 162 C274 134 292 102 320 74 Z"
+            fill="#FF595E"
+            stroke="#1E1B24"
+            strokeWidth="7"
+            strokeLinejoin="round"
+          />
+          <rect x="258" y="294" width="124" height="20" fill="#3A86FF" stroke="#1E1B24" strokeWidth="6" />
+          <circle cx="320" cy="228" r="46" fill="#5D6B82" stroke="#1E1B24" strokeWidth="7" />
+          <circle cx="320" cy="228" r="35" fill="#7BDFF2" stroke="#1E1B24" strokeWidth="5" />
+          <circle cx="308" cy="222" r="6" fill="#1E1B24" />
+          <circle cx="332" cy="222" r="6" fill="#1E1B24" />
+          <path
+            d={isNear || isGoal ? 'M302 238 Q320 258 338 238 Z' : 'M304 238 Q320 252 336 238'}
+            fill={isNear || isGoal ? '#FF595E' : 'none'}
+            stroke="#1E1B24"
+            strokeWidth="5"
+            strokeLinecap="round"
+          />
+        </g>
       </g>
 
-      {/* Expressive Cheering Astro-Buddy Waving Glow-Batons & Jumping! */}
-      <g
-        transform={`translate(${isStart ? 470 : isGoal ? 418 : 500}, ${isStart ? 324 : isGoal ? 330 : 254})`}
-        className={isGoal ? 'svg-hero-bounce' : 'svg-cheer-hop'}
-      >
-        {(isMid || isNear) && (
+      {/* Cheering Astro-Buddy positioned directly BELOW the rocket (nested groups prevent CSS override!) */}
+      <g transform={`translate(320, ${isGoal ? 384 : isStart ? 388 : 392})`}>
+        <ellipse cx="0" cy="76" rx="44" ry="10" fill="#1E1B24" opacity={isStart || isGoal ? 0.2 : 0} />
+        <g className={isGoal ? 'svg-hero-bounce' : 'svg-cheer-hop'}>
+          {(isMid || isNear) && (
+            <path
+              className="svg-spark"
+              d="M-22 52 L-32 82 L-12 58 Z M22 52 L32 82 L12 58 Z"
+              fill="#FFD166"
+              stroke="#1E1B24"
+              strokeWidth="4"
+            />
+          )}
+          <g className="svg-pump-left">
+            <path d="M-24 14 L-56 -22" stroke="#1E1B24" strokeWidth="18" strokeLinecap="round" />
+            <path d="M-24 14 L-56 -22" stroke="#FFFFFF" strokeWidth="8" strokeLinecap="round" />
+            <line x1="-56" y1="-22" x2="-72" y2="-48" stroke="#FFB703" strokeWidth="8" strokeLinecap="round" />
+          </g>
+          <g className="svg-pump-right">
+            <path d="M24 14 L56 -22" stroke="#1E1B24" strokeWidth="18" strokeLinecap="round" />
+            <path d="M24 14 L56 -22" stroke="#FFFFFF" strokeWidth="8" strokeLinecap="round" />
+            <line x1="56" y1="-22" x2="72" y2="-48" stroke="#FFB703" strokeWidth="8" strokeLinecap="round" />
+          </g>
+          <rect x="-26" y="4" width="52" height="52" rx="16" fill="#FFFFFF" stroke="#1E1B24" strokeWidth="6" />
+          <rect x="-12" y="18" width="24" height="16" rx="5" fill="#3A86FF" stroke="#1E1B24" strokeWidth="4" />
+          <rect x="-22" y="50" width="16" height="22" rx="6" fill="#FFFFFF" stroke="#1E1B24" strokeWidth="5" />
+          <rect x="6" y="50" width="16" height="22" rx="6" fill="#FFFFFF" stroke="#1E1B24" strokeWidth="5" />
+          <circle cx="0" cy="-24" r="30" fill="#FFFFFF" stroke="#1E1B24" strokeWidth="6" />
+          <rect x="-20" y="-36" width="40" height="24" rx="10" fill="#2A2736" stroke="#1E1B24" strokeWidth="4" />
           <path
-            className="svg-spark"
-            d="M-24 52 L-34 86 L-14 58 Z M24 52 L34 86 L14 58 Z"
-            fill="#FFD166"
-            stroke="#1E1B24"
+            d="M-11 -23 Q-6 -30 -1 -23 M1 -23 Q6 -30 11 -23"
+            fill="none"
+            stroke="#7BDFF2"
             strokeWidth="4"
+            strokeLinecap="round"
           />
-        )}
-        <g className="svg-pump-left">
-          <path d="M-24 14 L-54 -22" stroke="#1E1B24" strokeWidth="18" strokeLinecap="round" />
-          <path d="M-24 14 L-54 -22" stroke="#FFFFFF" strokeWidth="8" strokeLinecap="round" />
-          <line x1="-54" y1="-22" x2="-68" y2="-48" stroke="#FFB703" strokeWidth="8" strokeLinecap="round" />
         </g>
-        <g className="svg-pump-right">
-          <path d="M24 14 L54 -22" stroke="#1E1B24" strokeWidth="18" strokeLinecap="round" />
-          <path d="M24 14 L54 -22" stroke="#FFFFFF" strokeWidth="8" strokeLinecap="round" />
-          <line x1="54" y1="-22" x2="68" y2="-48" stroke="#FFB703" strokeWidth="8" strokeLinecap="round" />
-        </g>
-        <rect x="-26" y="4" width="52" height="52" rx="16" fill="#FFFFFF" stroke="#1E1B24" strokeWidth="6" />
-        <rect x="-12" y="18" width="24" height="16" rx="5" fill="#3A86FF" stroke="#1E1B24" strokeWidth="4" />
-        <rect x="-22" y="50" width="16" height="22" rx="6" fill="#FFFFFF" stroke="#1E1B24" strokeWidth="5" />
-        <rect x="6" y="50" width="16" height="22" rx="6" fill="#FFFFFF" stroke="#1E1B24" strokeWidth="5" />
-        <circle cx="0" cy="-24" r="30" fill="#FFFFFF" stroke="#1E1B24" strokeWidth="6" />
-        <rect x="-20" y="-36" width="40" height="24" rx="10" fill="#2A2736" stroke="#1E1B24" strokeWidth="4" />
-        <path
-          d="M-11 -23 Q-6 -30 -1 -23 M1 -23 Q6 -30 11 -23"
-          fill="none"
-          stroke="#7BDFF2"
-          strokeWidth="4"
-          strokeLinecap="round"
-        />
       </g>
     </svg>
   );
@@ -1696,10 +1696,8 @@ function DragonScene({
         </g>
       ) : (
         <g>
-          <g
-            transform={`translate(0, ${yLift})`}
-            className={isMaster ? 'svg-hero-bounce' : isSoar ? 'svg-cheer-fast' : 'svg-cheer-hop'}
-          >
+          <g transform={`translate(0, ${yLift})`}>
+            <g className={isMaster ? 'svg-hero-bounce' : isSoar ? 'svg-cheer-fast' : 'svg-cheer-hop'}>
             {isMaster && (
               <path
                 d="M248 224 C172 256 154 344 196 382 L444 382 C486 344 468 256 392 224 Z"
@@ -1798,6 +1796,7 @@ function DragonScene({
               <path d="M286 206 Q320 242 354 206 Z" fill="#FF595E" stroke="#1E1B24" strokeWidth="6" strokeLinejoin="round" />
               <polygon points="298,208 306,220 314,208" fill="#FFFFFF" />
               <polygon points="326,208 334,220 342,208" fill="#FFFFFF" />
+            </g>
             </g>
           </g>
 
@@ -1902,10 +1901,12 @@ function SkateScene({
         />
       )}
 
-      <g
-        transform={`translate(0, ${liftY})`}
-        className={isWin ? 'svg-hero-bounce' : isMega ? 'svg-skate-tilt' : isAir ? 'svg-cheer-fast' : 'svg-cheer-hop'}
-      >
+      <g transform={`translate(0, ${liftY})`}>
+        <g
+          className={
+            isWin ? 'svg-hero-bounce' : isMega ? 'svg-skate-tilt' : isAir ? 'svg-cheer-fast' : 'svg-cheer-hop'
+          }
+        >
         {!isWin && (
           <g transform="translate(0, 8)">
             {(isAir || isMega) && (
@@ -1975,6 +1976,7 @@ function SkateScene({
             </g>
           )}
           <path d="M294 190 Q320 218 346 190 Z" fill="#FF595E" stroke="#1E1B24" strokeWidth="6" strokeLinejoin="round" />
+        </g>
         </g>
       </g>
 
