@@ -1,30 +1,43 @@
 import { useState } from 'react';
 import { ArrowLeft, ChevronRight, X } from 'lucide-react';
-import type { Task, TaskMode } from '../types';
+import type { DayPeriod, Task, TaskMode } from '../types';
 
 interface TaskFormModalProps {
   existingTask?: Task | null;
+  defaultPeriod: DayPeriod;
   onClose: () => void;
   onSave: (data: {
     id?: string;
     title: string;
     mode: TaskMode;
+    period: DayPeriod;
     durationSeconds: number;
     targetClockMs?: number;
   }) => void;
 }
 
-const TASK_CHOICES: Array<{ title: string; defaultSeconds: number; mode: TaskMode }> = [
-  { title: 'Eat Breakfast', defaultSeconds: 20 * 60, mode: 'deadline' },
-  { title: 'Brush Teeth', defaultSeconds: 2 * 60, mode: 'practice' },
-  { title: 'Finish Homework', defaultSeconds: 30 * 60, mode: 'deadline' },
-  { title: 'Eat Lunch', defaultSeconds: 20 * 60, mode: 'deadline' },
-  { title: 'Play Piano', defaultSeconds: 15 * 60, mode: 'practice' },
-  { title: 'Eat Dinner', defaultSeconds: 30 * 60, mode: 'deadline' },
-  { title: 'Read a Book', defaultSeconds: 20 * 60, mode: 'practice' },
-  { title: 'Put on Pajamas', defaultSeconds: 2 * 60, mode: 'deadline' },
-  { title: 'Clean Up Toys', defaultSeconds: 15 * 60, mode: 'deadline' },
-  { title: 'Pack Backpack', defaultSeconds: 10 * 60, mode: 'deadline' },
+const TASK_CHOICES: Array<{
+  title: string;
+  defaultSeconds: number;
+  mode: TaskMode;
+  period: DayPeriod;
+}> = [
+  { title: 'Eat Breakfast', defaultSeconds: 20 * 60, mode: 'deadline', period: 'morning' },
+  { title: 'Brush Teeth', defaultSeconds: 2 * 60, mode: 'practice', period: 'morning' },
+  { title: 'Eat Lunch', defaultSeconds: 20 * 60, mode: 'deadline', period: 'afternoon' },
+  { title: 'Finish Homework', defaultSeconds: 30 * 60, mode: 'deadline', period: 'afternoon' },
+  { title: 'Play Piano', defaultSeconds: 15 * 60, mode: 'practice', period: 'afternoon' },
+  { title: 'Eat Dinner', defaultSeconds: 30 * 60, mode: 'deadline', period: 'evening' },
+  { title: 'Read a Book', defaultSeconds: 20 * 60, mode: 'practice', period: 'evening' },
+  { title: 'Put on Pajamas', defaultSeconds: 2 * 60, mode: 'deadline', period: 'evening' },
+  { title: 'Clean Up Toys', defaultSeconds: 15 * 60, mode: 'deadline', period: 'evening' },
+  { title: 'Pack Backpack', defaultSeconds: 10 * 60, mode: 'deadline', period: 'morning' },
+];
+
+const PERIOD_OPTIONS: Array<{ id: DayPeriod; label: string; emoji: string }> = [
+  { id: 'morning', label: 'Morning', emoji: '☀️' },
+  { id: 'afternoon', label: 'Afternoon', emoji: '🌤️' },
+  { id: 'evening', label: 'Evening', emoji: '🌙' },
 ];
 
 const DURATION_PRESETS = [
@@ -46,12 +59,18 @@ function toDateTimeLocalValue(ms: number): string {
   )}:${pad(d.getMinutes())}`;
 }
 
-export function TaskFormModal({ existingTask, onClose, onSave }: TaskFormModalProps) {
+export function TaskFormModal({
+  existingTask,
+  defaultPeriod,
+  onClose,
+  onSave,
+}: TaskFormModalProps) {
   const [step, setStep] = useState<'pick-task' | 'pick-time'>(
     existingTask ? 'pick-time' : 'pick-task'
   );
   const [title, setTitle] = useState(existingTask?.title ?? '');
   const [mode, setMode] = useState<TaskMode>(existingTask?.mode ?? 'deadline');
+  const [period, setPeriod] = useState<DayPeriod>(existingTask?.period ?? defaultPeriod);
   const [customTitle, setCustomTitle] = useState('');
   const [deadlineMode, setDeadlineMode] = useState<'quick' | 'clock'>(
     existingTask?.targetClockMs ? 'clock' : 'quick'
@@ -66,6 +85,7 @@ export function TaskFormModal({ existingTask, onClose, onSave }: TaskFormModalPr
   const handleChoosePresetTask = (choice: (typeof TASK_CHOICES)[number]) => {
     setTitle(choice.title);
     setMode(choice.mode);
+    setPeriod(choice.period);
     setQuickSeconds(choice.defaultSeconds);
     setDeadlineMode('quick');
     setStep('pick-time');
@@ -77,6 +97,7 @@ export function TaskFormModal({ existingTask, onClose, onSave }: TaskFormModalPr
     if (!trimmed) return;
     setTitle(trimmed);
     setMode('deadline');
+    setPeriod(defaultPeriod);
     setStep('pick-time');
   };
 
@@ -90,6 +111,7 @@ export function TaskFormModal({ existingTask, onClose, onSave }: TaskFormModalPr
         id: existingTask?.id,
         title: trimmed,
         mode,
+        period,
         durationSeconds: quickSeconds,
         targetClockMs: undefined,
       });
@@ -100,6 +122,7 @@ export function TaskFormModal({ existingTask, onClose, onSave }: TaskFormModalPr
         id: existingTask?.id,
         title: trimmed,
         mode,
+        period,
         durationSeconds: Math.max(30, Math.round((clockMs - Date.now()) / 1000)),
         targetClockMs: clockMs,
       });
@@ -226,6 +249,22 @@ export function TaskFormModal({ existingTask, onClose, onSave }: TaskFormModalPr
                 >
                   🚀 Spend At Least
                 </button>
+              </div>
+            </div>
+
+            <div className="form-section">
+              <span className="form-label">When?</span>
+              <div className="period-select-row">
+                {PERIOD_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={`mode-pill-btn ${period === opt.id ? 'active' : ''}`}
+                    onClick={() => setPeriod(opt.id)}
+                  >
+                    {opt.emoji} {opt.label}
+                  </button>
+                ))}
               </div>
             </div>
 

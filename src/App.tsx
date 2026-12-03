@@ -13,18 +13,26 @@ import {
   INITIAL_REWARDS,
   PRACTICE_THEMES,
 } from './data/themes';
-import type { AppSettings, DailyHistoryMap, Reward, Task, TaskMode } from './types';
+import type { AppSettings, DailyHistoryMap, DayPeriod, Reward, Task, TaskMode } from './types';
 import { useWakeLock } from './hooks/useWakeLock';
 import {
   buildDailyRecord,
+  getCurrentDayPeriod,
   getLocalDateKey,
   getTaskRewardKeys,
   hasEarnedStarToday,
   mergeRewardedKeys,
+  normalizeTaskPeriods,
   resetTasksForNewDay,
 } from './utils/date';
 import { playCelebrate, playFunnyAlert, playLevelUp, playRewardClaim, playTap } from './utils/sounds';
 import { getTaskTimeStatus } from './utils/time';
+
+const PERIOD_META: Array<{ id: DayPeriod; label: string; emoji: string }> = [
+  { id: 'morning', label: 'Morning', emoji: '☀️' },
+  { id: 'afternoon', label: 'Afternoon', emoji: '🌤️' },
+  { id: 'evening', label: 'Evening', emoji: '🌙' },
+];
 
 const STORAGE_KEYS = {
   tasks: 'kaboom:tasks:v6',
@@ -59,7 +67,7 @@ function loadInitialDailyState(): {
   todayRewardedKeys: string[];
 } {
   const todayKey = getLocalDateKey();
-  const savedTasks = loadJson(STORAGE_KEYS.tasks, () => createDemoTasks());
+  const savedTasks = normalizeTaskPeriods(loadJson(STORAGE_KEYS.tasks, () => createDemoTasks()));
   const savedHistory = loadJson<DailyHistoryMap>(STORAGE_KEYS.history, () => ({}));
   const savedDateKey = loadJson<string | null>(STORAGE_KEYS.lastDate, () => null);
 
@@ -105,6 +113,8 @@ export default function App() {
   const [todayRewardedKeys, setTodayRewardedKeys] = useState<string[]>(
     initialDaily.todayRewardedKeys
   );
+  const [currentPeriod, setCurrentPeriod] = useState<DayPeriod>(() => getCurrentDayPeriod());
+  const [selectedPeriod, setSelectedPeriod] = useState<DayPeriod>(() => getCurrentDayPeriod());
   const [stars, setStars] = useState<number>(() => loadJson(STORAGE_KEYS.stars, () => 6));
   const [rewards, setRewards] = useState<Reward[]>(() =>
     loadJson(STORAGE_KEYS.rewards, () => INITIAL_REWARDS)
@@ -134,6 +144,7 @@ export default function App() {
   const tasksRef = useRef<Task[]>(tasks);
   const activeDateKeyRef = useRef<string>(activeDateKey);
   const todayRewardedKeysRef = useRef<string[]>(todayRewardedKeys);
+  const currentPeriodRef = useRef<DayPeriod>(currentPeriod);
 
   // Drag-and-drop reordering for Today's Tasks (works on iPad touch + desktop mouse)
   const [draggingTaskId, setDraggingTaskId] = useState<string | null>(null);
@@ -160,6 +171,10 @@ export default function App() {
   useEffect(() => {
     todayRewardedKeysRef.current = todayRewardedKeys;
   }, [todayRewardedKeys]);
+
+  useEffect(() => {
+    currentPeriodRef.current = currentPeriod;
+  }, [currentPeriod]);
 
   useEffect(() => {
     return () => {
@@ -220,6 +235,14 @@ export default function App() {
     const id = window.setInterval(() => {
       const now = Date.now();
       setNowMs(now);
+
+      // Automatically switch Morning -> Afternoon -> Evening when the clock transitions
+      const nextPeriod = getCurrentDayPeriod(now);
+      if (nextPeriod !== currentPeriodRef.current) {
+        setCurrentPeriod(nextPeriod);
+        setSelectedPeriod(nextPeriod);
+      }
+
       const currentKey = getLocalDateKey(now);
       const prevKey = activeDateKeyRef.current;
       if (currentKey !== prevKey) {
@@ -326,6 +349,11 @@ export default function App() {
 
   const handleStopTask = (task: Task) => {
     playTap(settings.soundEnabled);
+    const timedOut =
+      task.mode === 'deadline' && Boolean(task.deadline && Date.now() >= task.deadline);
+    if (timedOut) {
+      setTodayRewardedKeys((prev) => mergeRewardedKeys(prev, getTaskRewardKeys(task)));
+    }
     setTasks((prev) =>
       prev.map((t) =>
         t.id === task.id
@@ -334,12 +362,17 @@ export default function App() {
       )
     );
     setViewingTaskId(null);
-    showToast(`Stopped "${task.title}"`);
+    showToast(
+      timedOut ? `Stopped "${task.title}" (Time ran out — no ⭐)` : `Stopped "${task.title}"`
+    );
   };
 
   const handleToggleComplete = (task: Task) => {
     if (task.status !== 'done') {
       const alreadyEarned = hasEarnedStarToday(todayRewardedKeys, task);
+      const timedOut =
+        task.mode === 'deadline' && Boolean(task.deadline && Date.now() >= task.deadline);
+
       setTasks((prev) =>
         prev.map((t) =>
           t.id === task.id
@@ -355,7 +388,11 @@ export default function App() {
       );
       setViewingTaskId(null);
 
-      if (!alreadyEarned) {
+      if (timedOut) {
+        setTodayRewardedKeys((prev) => mergeRewardedKeys(prev, getTaskRewardKeys(task)));
+        playTap(settings.soundEnabled);
+        showToast(`⏰ "${task.title}" done — time ran out, no ⭐`);
+      } else if (!alreadyEarned) {
         setStars((s) => s + 1);
         setTodayRewardedKeys((prev) => mergeRewardedKeys(prev, getTaskRewardKeys(task)));
         playCelebrate(settings.soundEnabled);
@@ -363,7 +400,7 @@ export default function App() {
         showToast(`🎉 "${task.title}" done! (+1 ⭐)`);
       } else {
         playTap(settings.soundEnabled);
-        showToast(`✓ "${task.title}" done! (Today's ⭐ already earned)`);
+        showToast(`✓ "${task.title}" done! (Today's ⭐ already settled)`);
       }
     } else {
       playTap(settings.soundEnabled);
@@ -384,6 +421,7 @@ export default function App() {
     id?: string;
     title: string;
     mode: TaskMode;
+    period: DayPeriod;
     durationSeconds: number;
     targetClockMs?: number;
   }) => {
@@ -402,6 +440,7 @@ export default function App() {
             ...t,
             title: data.title,
             mode: data.mode,
+            period: data.period,
             theme: nextTheme,
             durationSeconds: data.durationSeconds,
             targetClockMs: data.targetClockMs,
@@ -416,6 +455,7 @@ export default function App() {
           return updated;
         })
       );
+      setSelectedPeriod(data.period);
       showToast(`Saved "${data.title}"`);
     } else {
       const nextTheme = pickThemeForMode(data.mode, tasks.length);
@@ -426,12 +466,14 @@ export default function App() {
         emoji: data.mode === 'practice' ? '🚀' : '⚡',
         theme: nextTheme,
         mode: data.mode,
+        period: data.period,
         stars: 1,
         durationSeconds: data.durationSeconds,
         targetClockMs: data.targetClockMs,
         status: 'queued',
       };
       setTasks((prev) => [...prev, created]);
+      setSelectedPeriod(data.period);
       showToast(`Added "${data.title}"`);
     }
     setTaskFormOpen(false);
@@ -600,13 +642,29 @@ export default function App() {
     window.addEventListener('pointercancel', finishDrag);
   };
 
-  const { queuedTasks, doneTasks } = useMemo(() => {
-    const queued = tasks.filter((t) => t.status === 'queued');
+  const { queuedTasks, doneTasks, periodCounts } = useMemo(() => {
+    const counts: Record<DayPeriod, { remaining: number; total: number }> = {
+      morning: { remaining: 0, total: 0 },
+      afternoon: { remaining: 0, total: 0 },
+      evening: { remaining: 0, total: 0 },
+    };
+    for (const t of tasks) {
+      const p = t.period ?? 'afternoon';
+      counts[p].total += 1;
+      if (t.status !== 'done') counts[p].remaining += 1;
+    }
+
+    const queued = tasks.filter(
+      (t) => t.status === 'queued' && (t.period ?? 'afternoon') === selectedPeriod
+    );
     const done = tasks
-      .filter((t) => t.status === 'done')
+      .filter((t) => t.status === 'done' && (t.period ?? 'afternoon') === selectedPeriod)
       .sort((a, b) => (b.completedAt ?? 0) - (a.completedAt ?? 0));
-    return { queuedTasks: queued, doneTasks: done };
-  }, [tasks]);
+    return { queuedTasks: queued, doneTasks: done, periodCounts: counts };
+  }, [tasks, selectedPeriod]);
+
+  const activePeriodMeta =
+    PERIOD_META.find((p) => p.id === selectedPeriod) ?? PERIOD_META[0];
 
   const viewingTask = viewingTaskId ? tasks.find((t) => t.id === viewingTaskId) ?? null : null;
 
@@ -695,14 +753,50 @@ export default function App() {
               );
             })()}
 
+            {/* Morning / Afternoon / Evening Switcher (Auto-selected by time of day) */}
+            <nav className="period-tabs-row" aria-label="Time of day tasks">
+              {PERIOD_META.map((p) => {
+                const counts = periodCounts[p.id];
+                const isSelected = selectedPeriod === p.id;
+                const allPeriodDone = counts.total > 0 && counts.remaining === 0;
+                return (
+                  <button
+                    key={p.id}
+                    id={`period-tab-${p.id}`}
+                    type="button"
+                    className={`period-tab-btn ${isSelected ? 'active' : ''}`}
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      playTap(settings.soundEnabled);
+                      setSelectedPeriod(p.id);
+                    }}
+                  >
+                    <span aria-hidden="true">{p.emoji}</span>
+                    <span>{p.label}</span>
+                    {counts.total > 0 && (
+                      <span
+                        className={`period-tab-badge ${allPeriodDone ? 'is-done' : ''}`}
+                      >
+                        {allPeriodDone ? '✓' : counts.remaining}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
             {/* Queued Tasks (Waiting — NOT ticking) */}
-            {queuedTasks.length === 0 && !ongoingTask ? (
+            {queuedTasks.length === 0 && !(ongoingTask && ongoingTask.period === selectedPeriod) ? (
               <div className="empty-state">
                 <div className="empty-state-emoji" aria-hidden="true">
-                  🎉
+                  {doneTasks.length > 0 ? '🎉' : activePeriodMeta.emoji}
                 </div>
-                <h3>All done!</h3>
-                <p>Tap Add to create a new task.</p>
+                <h3>
+                  {doneTasks.length > 0
+                    ? `${activePeriodMeta.label} all done!`
+                    : `No ${activePeriodMeta.label.toLowerCase()} tasks`}
+                </h3>
+                <p>Tap Add to create a task for {activePeriodMeta.label.toLowerCase()}.</p>
                 <button
                   type="button"
                   className="btn-chunky btn-primary"
@@ -718,9 +812,11 @@ export default function App() {
                 </button>
               </div>
             ) : queuedTasks.length > 0 ? (
-              <section aria-label="Today's tasks">
+              <section aria-label={`${activePeriodMeta.label} tasks`}>
                 <div className="simple-section-header">
-                  <h2 className="simple-section-label">Today&apos;s Tasks</h2>
+                  <h2 className="simple-section-label">
+                    Today&apos;s {activePeriodMeta.label} Tasks
+                  </h2>
                   {queuedTasks.length > 1 && (
                     <span className="drag-hint-label">Drag ⋮⋮ to reorder</span>
                   )}
@@ -853,6 +949,7 @@ export default function App() {
       {taskFormOpen && (
         <TaskFormModal
           existingTask={editingTask}
+          defaultPeriod={selectedPeriod}
           onClose={() => {
             setTaskFormOpen(false);
             setEditingTask(null);

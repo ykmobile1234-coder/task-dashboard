@@ -11,6 +11,8 @@ export type FunnyTheme =
 
 export type TaskMode = 'deadline' | 'practice';
 
+export type DayPeriod = 'morning' | 'afternoon' | 'evening';
+
 export type UrgencyStage = 'calm' | 'warning' | 'critical' | 'overdue' | 'completed';
 
 export type TaskStatus = 'queued' | 'ongoing' | 'done';
@@ -21,6 +23,7 @@ export interface Task {
   emoji: string;
   theme: FunnyTheme;
   mode: TaskMode; // 'deadline' = finish before time runs out; 'practice' = spend at least X min
+  period: DayPeriod; // 'morning' | 'afternoon' | 'evening'
   stars: number;
   durationSeconds: number; // Planned countdown length; only ticks while status === 'ongoing'
   targetClockMs?: number; // Optional fixed clock deadline chosen by parent

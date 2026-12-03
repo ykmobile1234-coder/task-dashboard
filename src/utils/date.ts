@@ -1,5 +1,45 @@
 import { PRACTICE_THEMES } from '../data/themes';
-import type { DailyHistoryMap, DailyProgressRecord, Task } from '../types';
+import type { DailyHistoryMap, DailyProgressRecord, DayPeriod, Task } from '../types';
+
+export function getCurrentDayPeriod(input: Date | number = new Date()): DayPeriod {
+  const d = typeof input === 'number' ? new Date(input) : input;
+  const hour = d.getHours();
+  if (hour >= 5 && hour < 12) return 'morning';
+  if (hour >= 12 && hour < 17) return 'afternoon';
+  return 'evening';
+}
+
+export function inferTaskPeriod(title: string): DayPeriod {
+  const t = title.trim().toLowerCase();
+  if (
+    t.includes('breakfast') ||
+    t.includes('morning') ||
+    t.includes('brush') ||
+    t.includes('backpack') ||
+    t.includes('school')
+  ) {
+    return 'morning';
+  }
+  if (t.includes('lunch') || t.includes('homework') || t.includes('piano') || t.includes('afternoon')) {
+    return 'afternoon';
+  }
+  if (
+    t.includes('dinner') ||
+    t.includes('pajama') ||
+    t.includes('bed') ||
+    t.includes('read') ||
+    t.includes('evening') ||
+    t.includes('night') ||
+    t.includes('toy')
+  ) {
+    return 'evening';
+  }
+  return 'afternoon';
+}
+
+export function normalizeTaskPeriods(tasks: Task[]): Task[] {
+  return tasks.map((t) => (t.period ? t : { ...t, period: inferTaskPeriod(t.title) }));
+}
 
 export function getLocalDateKey(input: Date | number = new Date()): string {
   const d = typeof input === 'number' ? new Date(input) : input;

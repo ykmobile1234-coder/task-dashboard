@@ -28,15 +28,17 @@ export function RewardsModal({
   const [showAdd, setShowAdd] = useState(false);
   const [title, setTitle] = useState('');
   const [emoji, setEmoji] = useState('🎁');
-  const [cost, setCost] = useState(10);
+  const [costInput, setCostInput] = useState('10');
+
+  const parsedCost = Math.min(999, Math.max(1, Number.parseInt(costInput, 10) || 1));
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = title.trim();
     if (!trimmed) return;
-    onAddReward({ title: trimmed, emoji, cost });
+    onAddReward({ title: trimmed, emoji, cost: parsedCost });
     setTitle('');
-    setCost(10);
+    setCostInput('10');
     setShowAdd(false);
   };
 
@@ -184,21 +186,42 @@ export function RewardsModal({
                     </button>
                   ))}
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                   <label htmlFor="reward-cost-input" className="form-label" style={{ margin: 0 }}>
                     <Star size={16} fill="#FFB703" color="#C47F00" style={{ verticalAlign: '-2px' }} />{' '}
                     Stars needed:
                   </label>
                   <input
                     id="reward-cost-input"
-                    type="number"
-                    min={1}
-                    max={200}
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
                     className="text-input"
-                    style={{ width: 100 }}
-                    value={cost}
-                    onChange={(e) => setCost(Math.max(1, Number(e.target.value)))}
+                    style={{ width: 96 }}
+                    value={costInput}
+                    onChange={(e) => {
+                      const digits = e.target.value.replace(/\D/g, '').slice(0, 3);
+                      setCostInput(digits);
+                    }}
+                    onBlur={() => {
+                      if (!costInput || Number.parseInt(costInput, 10) < 1) {
+                        setCostInput('1');
+                      }
+                    }}
+                    required
                   />
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    {[5, 10, 20, 30, 40, 50].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        className={`preview-pill ${costInput === String(preset) ? 'active' : ''}`}
+                        onClick={() => setCostInput(String(preset))}
+                      >
+                        {preset}
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
                   <button
@@ -208,7 +231,11 @@ export function RewardsModal({
                   >
                     Cancel
                   </button>
-                  <button type="submit" className="btn-chunky btn-primary">
+                  <button
+                    type="submit"
+                    className="btn-chunky btn-primary"
+                    disabled={!title.trim() || !costInput || Number.parseInt(costInput, 10) < 1}
+                  >
                     Save Prize
                   </button>
                 </div>

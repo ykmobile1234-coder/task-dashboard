@@ -180,9 +180,7 @@ export function SingleTaskStage({
               id={`complete-task-${task.id}`}
               type="button"
               className={`btn-chunky pure-done-btn ${
-                isDone
-                  ? 'btn-soft'
-                  : isPractice && !goalReached
+                isDone || (!isPractice && status.remainingMs <= 0) || (isPractice && !goalReached)
                   ? 'btn-soft'
                   : 'btn-success'
               }`}
@@ -203,6 +201,11 @@ export function SingleTaskStage({
                   <Check size={24} strokeWidth={2.8} />
                   <span>Finish Early</span>
                 </>
+              ) : status.remainingMs <= 0 ? (
+                <>
+                  <Check size={24} strokeWidth={2.8} />
+                  <span>Mark Done</span>
+                </>
               ) : (
                 <>
                   <Check size={28} strokeWidth={3.2} />
@@ -212,9 +215,13 @@ export function SingleTaskStage({
             </button>
           </div>
 
-          {alreadyRewardedToday && (
-            <p className="rewarded-today-note">⭐ Today&apos;s star already earned</p>
-          )}
+          {!isDone && !isPractice && status.remainingMs <= 0 ? (
+            <p className="rewarded-today-note is-missed">
+              ⏰ Time ran out — star can&apos;t be claimed
+            </p>
+          ) : alreadyRewardedToday ? (
+            <p className="rewarded-today-note">⭐ Today&apos;s star already settled</p>
+          ) : null}
         </div>
       </div>
     </section>
