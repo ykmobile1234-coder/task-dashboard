@@ -12,7 +12,6 @@ interface ParentModalProps {
   onClose: () => void;
 }
 
-type PinSetupMode = null | 'enable' | 'change';
 type PinSetupStep = 'first' | 'confirm';
 
 export function ParentModal({
@@ -30,27 +29,25 @@ export function ParentModal({
   const [pinEntry, setPinEntry] = useState('');
   const [pinError, setPinError] = useState(false);
 
-  // 2-step Set / Confirm PIN state
-  const [pinSetupMode, setPinSetupMode] = useState<PinSetupMode>(null);
+  // 2-step Set & Confirm PIN state (lock stays OFF until confirmed twice)
+  const [isSettingUpPin, setIsSettingUpPin] = useState(false);
   const [setupStep, setSetupStep] = useState<PinSetupStep>('first');
   const [firstPin, setFirstPin] = useState('');
   const [setupEntry, setSetupEntry] = useState('');
   const [setupError, setSetupError] = useState<string | null>(null);
 
   const [kidNameDraft, setKidNameDraft] = useState(settings.kidName);
-  const [pinSavedMsg, setPinSavedMsg] = useState(false);
 
-  const startPinSetup = (mode: Exclude<PinSetupMode, null>) => {
-    setPinSetupMode(mode);
+  const startPinSetup = () => {
+    setIsSettingUpPin(true);
     setSetupStep('first');
     setFirstPin('');
     setSetupEntry('');
     setSetupError(null);
-    setPinSavedMsg(false);
   };
 
   const cancelPinSetup = () => {
-    setPinSetupMode(null);
+    setIsSettingUpPin(false);
     setSetupStep('first');
     setFirstPin('');
     setSetupEntry('');
@@ -90,15 +87,10 @@ export function ParentModal({
           setSetupEntry('');
         }, 160);
       } else if (next === firstPin) {
-        if (pinSetupMode === 'enable') {
-          onUpdateSettings({ parentPin: next, parentLockEnabled: true });
-          onLockNow();
-          onClose();
-        } else {
-          onUpdateSettings({ parentPin: next });
-          cancelPinSetup();
-          setPinSavedMsg(true);
-        }
+        // Only enable & lock once the 4-digit code has been confirmed twice
+        onUpdateSettings({ parentPin: next, parentLockEnabled: true });
+        onLockNow();
+        onClose();
       } else {
         setSetupError("PINs didn't match — enter 4 digits again.");
         setTimeout(() => {
@@ -111,7 +103,7 @@ export function ParentModal({
   };
 
   const handleBackspace = () => {
-    if (pinSetupMode) {
+    if (isSettingUpPin) {
       setSetupEntry((p) => p.slice(0, -1));
       setSetupError(null);
       return;
@@ -120,13 +112,13 @@ export function ParentModal({
     setPinError(false);
   };
 
-  const isKeypadView = needsPin || pinSetupMode !== null;
-  const activeEntry = pinSetupMode ? setupEntry : pinEntry;
-  const hasError = pinSetupMode ? Boolean(setupError) : pinError;
+  const isKeypadView = needsPin || isSettingUpPin;
+  const activeEntry = isSettingUpPin ? setupEntry : pinEntry;
+  const hasError = isSettingUpPin ? Boolean(setupError) : pinError;
 
   const modalTitle = needsPin
     ? '🔒 Enter Parent PIN'
-    : pinSetupMode
+    : isSettingUpPin
     ? setupStep === 'first'
       ? '🔒 Set Parent PIN'
       : '🔒 Confirm Parent PIN'
@@ -145,7 +137,7 @@ export function ParentModal({
       <div className="modal-panel" style={{ maxWidth: isKeypadView ? 420 : 580 }}>
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            {pinSetupMode && (
+            {isSettingUpPin && (
               <button
                 type="button"
                 className="btn-chunky btn-soft btn-icon"
@@ -188,7 +180,7 @@ export function ParentModal({
                 ? 'Choose a 4-digit Parent PIN.'
                 : 'Enter the same 4 digits again to confirm.'}
             </p>
-            {pinSetupMode && (
+            {isSettingUpPin && (
               <p
                 style={{
                   margin: 0,
@@ -220,7 +212,7 @@ export function ParentModal({
                   color: 'var(--coral-alert-dark)',
                 }}
               >
-                {pinSetupMode ? setupError : 'Oops! Try again.'}
+                {isSettingUpPin ? setupError : 'Oops! Try again.'}
               </p>
             )}
 
@@ -230,7 +222,7 @@ export function ParentModal({
                   key={d}
                   type="button"
                   className="pin-key"
-                  onClick={() => (pinSetupMode ? handleSetupDigit(d) : handleUnlockDigit(d))}
+                  onClick={() => (isSettingUpPin ? handleSetupDigit(d) : handleUnlockDigit(d))}
                 >
                   {d}
                 </button>
@@ -239,7 +231,7 @@ export function ParentModal({
               <button
                 type="button"
                 className="pin-key"
-                onClick={() => (pinSetupMode ? handleSetupDigit('0') : handleUnlockDigit('0'))}
+                onClick={() => (isSettingUpPin ? handleSetupDigit('0') : handleUnlockDigit('0'))}
               >
                 0
               </button>
@@ -253,7 +245,7 @@ export function ParentModal({
               </button>
             </div>
 
-            {pinSetupMode && (
+            {isSettingUpPin && (
               <button
                 type="button"
                 className="btn-chunky btn-soft"
@@ -284,7 +276,7 @@ export function ParentModal({
                 className={`toggle-switch ${settings.parentLockEnabled ? 'on' : ''}`}
                 onClick={() => {
                   if (!settings.parentLockEnabled) {
-                    startPinSetup('enable');
+                    startPinSetup();
                   } else {
                     onUpdateSettings({ parentLockEnabled: false });
                   }
@@ -293,27 +285,6 @@ export function ParentModal({
                 <span className="toggle-knob" />
               </button>
             </div>
-
-            {settings.parentLockEnabled && (
-              <div className="setting-row">
-                <div>
-                  <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.05rem' }}>
-                    🔑 4-Digit Parent PIN
-                  </div>
-                  <div style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--ink-secondary)' }}>
-                    {pinSavedMsg ? '✓ PIN updated!' : 'Change your 4-digit lock code.'}
-                  </div>
-                </div>
-                <button
-                  id="change-pin-btn"
-                  type="button"
-                  className="btn-chunky btn-soft"
-                  onClick={() => startPinSetup('change')}
-                >
-                  Change PIN
-                </button>
-              </div>
-            )}
 
             <div className="setting-row">
               <div>
