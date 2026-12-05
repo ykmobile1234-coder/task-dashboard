@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Delete, Lock, LockOpen, RotateCcw, ShieldCheck, X } from 'lucide-react';
+import { ArrowLeft, Delete, ExternalLink, Lock, LockOpen, Mail, RotateCcw, ShieldCheck, X } from 'lucide-react';
 import type { AppSettings } from '../types';
 
 interface ParentModalProps {
@@ -328,6 +328,47 @@ export function ParentModal({
                 >
                   Save
                 </button>
+              </div>
+            </div>
+
+            <div className="setting-row" style={{ flexWrap: 'wrap', gap: 12 }}>
+              <div style={{ flex: '1 1 240px' }}>
+                <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.08rem' }}>
+                  <Mail size={18} style={{ verticalAlign: '-3px', marginRight: 6 }} />
+                  Feedback &amp; More Free Apps
+                </div>
+                <div style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--ink-secondary)' }}>
+                  Ideas, bug reports, or new app requests? Email{' '}
+                  <a
+                    href="mailto:feedback@freekidapps.org?subject=Kaboom%20App%20Feedback"
+                    style={{ color: 'inherit', textDecoration: 'underline' }}
+                  >
+                    feedback@freekidapps.org
+                  </a>
+                  .
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <a
+                  id="kaboom-feedback-link"
+                  href="mailto:feedback@freekidapps.org?subject=Kaboom%20App%20Feedback"
+                  className="btn-chunky btn-soft"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <Mail size={16} />
+                  <span>Send Feedback</span>
+                </a>
+                <a
+                  id="kaboom-hub-link"
+                  href="https://freekidapps.org"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-chunky btn-soft"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <ExternalLink size={16} />
+                  <span>FreeKidApps.org</span>
+                </a>
               </div>
             </div>
 
