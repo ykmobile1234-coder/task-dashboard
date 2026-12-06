@@ -1,7 +1,7 @@
 {
   "name": "Kaboom — Kids Task Dashboard",
   "short_name": "Kaboom",
-  "description": "Fun iPad task dashboard for kids with funny countdown illustrations and star rewards.",
+  "description": "Fun browser-based task dashboard for kids with funny countdown illustrations and star rewards.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "landscape",
