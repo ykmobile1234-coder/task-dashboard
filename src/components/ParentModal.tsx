@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ArrowLeft, Delete, ExternalLink, Lock, LockOpen, Mail, RotateCcw, ShieldCheck, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Check, Copy, Delete, ExternalLink, Lock, LockOpen, Mail, RotateCcw, ShieldCheck, X } from 'lucide-react';
 import type { AppSettings } from '../types';
 
 interface ParentModalProps {
@@ -37,6 +37,52 @@ export function ParentModal({
   const [setupError, setSetupError] = useState<string | null>(null);
 
   const [kidNameDraft, setKidNameDraft] = useState(settings.kidName);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopyFeedbackEmail = async () => {
+    const email = 'feedback@freekidapps.org';
+    let copied = false;
+
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(email);
+        copied = true;
+      } catch {
+        // Fall through to execCommand fallback
+      }
+    }
+
+    if (!copied) {
+      const textarea = document.createElement('textarea');
+      textarea.value = email;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      copied = document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+
+    if (!copied) return;
+    setCopiedEmail(true);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedEmail(false);
+      copyTimerRef.current = null;
+    }, 2200);
+  };
 
   const startPinSetup = () => {
     setIsSettingUpPin(true);
@@ -339,24 +385,40 @@ export function ParentModal({
                 </div>
                 <div style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--ink-secondary)' }}>
                   Ideas, bug reports, or new app requests? Email{' '}
-                  <a
-                    href="mailto:feedback@freekidapps.org?subject=Kaboom%20App%20Feedback"
-                    style={{ color: 'inherit', textDecoration: 'underline' }}
+                  <code
+                    style={{
+                      userSelect: 'all',
+                      padding: '2px 6px',
+                      borderRadius: 6,
+                      background: 'rgba(61, 43, 31, 0.08)',
+                      fontWeight: 700,
+                    }}
                   >
                     feedback@freekidapps.org
-                  </a>
+                  </code>
                   .
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button
+                  id="kaboom-copy-email-btn"
+                  type="button"
+                  className="btn-chunky btn-soft"
+                  onClick={handleCopyFeedbackEmail}
+                >
+                  {copiedEmail ? <Check size={16} /> : <Copy size={16} />}
+                  <span>{copiedEmail ? 'Copied!' : 'Copy Email'}</span>
+                </button>
                 <a
-                  id="kaboom-feedback-link"
-                  href="mailto:feedback@freekidapps.org?subject=Kaboom%20App%20Feedback"
+                  id="kaboom-gmail-link"
+                  href="https://mail.google.com/mail/?view=cm&fs=1&to=feedback@freekidapps.org&su=Kaboom%20App%20Feedback"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="btn-chunky btn-soft"
                   style={{ textDecoration: 'none' }}
                 >
                   <Mail size={16} />
-                  <span>Send Feedback</span>
+                  <span>Open in Gmail</span>
                 </a>
                 <a
                   id="kaboom-hub-link"
