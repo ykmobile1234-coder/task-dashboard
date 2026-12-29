@@ -1,5 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, Copy, Delete, ExternalLink, Lock, LockOpen, Mail, RotateCcw, ShieldCheck, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  Check,
+  Copy,
+  Delete,
+  Download,
+  ExternalLink,
+  Lock,
+  LockOpen,
+  Mail,
+  RotateCcw,
+  ShieldCheck,
+  Upload,
+  X,
+} from 'lucide-react';
 import type { AppSettings } from '../types';
 
 interface ParentModalProps {
@@ -8,6 +22,8 @@ interface ParentModalProps {
   onUnlockSuccess: () => void;
   onLockNow: () => void;
   onUpdateSettings: (next: Partial<AppSettings>) => void;
+  onOpenExportPage: () => void;
+  onOpenImportPage: () => void;
   onResetDemo: () => void;
   onClose: () => void;
 }
@@ -20,6 +36,8 @@ export function ParentModal({
   onUnlockSuccess,
   onLockNow,
   onUpdateSettings,
+  onOpenExportPage,
+  onOpenImportPage,
   onResetDemo,
   onClose,
 }: ParentModalProps) {
@@ -373,6 +391,44 @@ export function ParentModal({
                   onClick={() => onUpdateSettings({ kidName: kidNameDraft.trim() })}
                 >
                   Save
+                </button>
+              </div>
+            </div>
+
+            <div className="setting-row" style={{ flexWrap: 'wrap', gap: 12 }}>
+              <div style={{ flex: '1 1 240px' }}>
+                <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.08rem' }}>
+                  <Download size={18} style={{ verticalAlign: '-3px', marginRight: 6 }} />
+                  Backup &amp; Restore Data
+                </div>
+                <div style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--ink-secondary)' }}>
+                  Save a backup file or move Kaboom tasks, stars, and history to another browser or device.
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button
+                  id="open-export-page-btn"
+                  type="button"
+                  className="btn-chunky btn-soft"
+                  onClick={() => {
+                    onClose();
+                    onOpenExportPage();
+                  }}
+                >
+                  <Download size={16} />
+                  <span>Export Data</span>
+                </button>
+                <button
+                  id="open-import-page-btn"
+                  type="button"
+                  className="btn-chunky btn-soft"
+                  onClick={() => {
+                    onClose();
+                    onOpenImportPage();
+                  }}
+                >
+                  <Upload size={16} />
+                  <span>Import Data</span>
                 </button>
               </div>
             </div>

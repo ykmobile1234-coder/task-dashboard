@@ -2,6 +2,7 @@ import { type PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, use
 import confetti from 'canvas-confetti';
 import { Check, ChevronRight, GripVertical, Play, Plus } from 'lucide-react';
 import { CalendarModal } from './components/CalendarModal';
+import { DataTransferPage } from './components/DataTransferPage';
 import { HeaderBar } from './components/HeaderBar';
 import { ParentModal } from './components/ParentModal';
 import { RewardsModal } from './components/RewardsModal';
@@ -15,6 +16,7 @@ import {
 } from './data/themes';
 import type { AppSettings, DailyHistoryMap, DayPeriod, Reward, Task, TaskMode } from './types';
 import { useWakeLock } from './hooks/useWakeLock';
+import type { KaboomBackupV1 } from './utils/backup';
 import {
   buildDailyRecord,
   getCurrentDayPeriod,
@@ -27,6 +29,15 @@ import {
 } from './utils/date';
 import { playCelebrate, playFunnyAlert, playLevelUp, playRewardClaim, playTap } from './utils/sounds';
 import { getTaskTimeStatus } from './utils/time';
+
+type AppPage = 'home' | 'export' | 'import';
+
+function getPageFromPath(pathname: string): AppPage {
+  const normalized = pathname.replace(/\/+$/, '').toLowerCase();
+  if (normalized === '/export') return 'export';
+  if (normalized === '/import') return 'import';
+  return 'home';
+}
 
 const PERIOD_META: Array<{ id: DayPeriod; label: string; emoji: string }> = [
   { id: 'morning', label: 'Morning', emoji: '☀️' },
@@ -124,6 +135,9 @@ export default function App() {
   );
 
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [activePage, setActivePage] = useState<AppPage>(() =>
+    getPageFromPath(window.location.pathname)
+  );
   // null = Simple Task List screen; taskId = Pure Timer & Cartoon screen
   const [viewingTaskId, setViewingTaskId] = useState<string | null>(null);
   const [isParentUnlocked, setIsParentUnlocked] = useState<boolean>(false);
@@ -182,6 +196,27 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const handlePopState = () => {
+      setActivePage(getPageFromPath(window.location.pathname));
+      setViewingTaskId(null);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigatePage = (next: AppPage) => {
+    const targetPath = next === 'home' ? '/' : `/${next}`;
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setActivePage(next);
+    if (next !== 'home') {
+      setViewingTaskId(null);
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
   const canManage = !settings.parentLockEnabled || isParentUnlocked;
 
   const ongoingTask = useMemo(
@@ -205,6 +240,71 @@ export default function App() {
     setToast(msg);
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => setToast(null), 2800);
+  };
+
+  const handleImportBackup = (backup: KaboomBackupV1) => {
+    const todayKey = getLocalDateKey();
+    const rawTasks = normalizeTaskPeriods(backup.data.tasks);
+    const savedHistory: DailyHistoryMap = { ...backup.data.history };
+    let nextTasks: Task[];
+    let nextHistory: DailyHistoryMap;
+    let nextTodayRewardedKeys: string[];
+
+    if (backup.data.lastDate && backup.data.lastDate !== todayKey) {
+      const prevRecord = buildDailyRecord(
+        backup.data.lastDate,
+        rawTasks,
+        savedHistory[backup.data.lastDate]?.rewardedTaskKeys
+      );
+      nextHistory = { ...savedHistory };
+      if (prevRecord.completedTasks.length > 0 || !nextHistory[backup.data.lastDate]) {
+        nextHistory[backup.data.lastDate] = prevRecord;
+      }
+      nextTasks = resetTasksForNewDay(rawTasks);
+      nextTodayRewardedKeys = savedHistory[todayKey]?.rewardedTaskKeys ?? [];
+    } else {
+      nextTasks = rawTasks;
+      const doneKeysToday = rawTasks
+        .filter((t) => t.status === 'done')
+        .flatMap((t) => getTaskRewardKeys(t));
+      nextTodayRewardedKeys = mergeRewardedKeys(
+        savedHistory[todayKey]?.rewardedTaskKeys,
+        doneKeysToday
+      );
+      nextHistory = {
+        ...savedHistory,
+        [todayKey]: buildDailyRecord(todayKey, nextTasks, nextTodayRewardedKeys),
+      };
+    }
+
+    const nextStars = backup.data.stars;
+    const nextRewards = backup.data.rewards;
+    const nextSettings = backup.data.settings;
+
+    localStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify(nextTasks));
+    localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(nextHistory));
+    localStorage.setItem(STORAGE_KEYS.lastDate, JSON.stringify(todayKey));
+    localStorage.setItem(STORAGE_KEYS.stars, JSON.stringify(nextStars));
+    localStorage.setItem(STORAGE_KEYS.rewards, JSON.stringify(nextRewards));
+    localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(nextSettings));
+
+    setTasks(nextTasks);
+    setDailyHistory(nextHistory);
+    setActiveDateKey(todayKey);
+    setTodayRewardedKeys(nextTodayRewardedKeys);
+    setStars(nextStars);
+    setRewards(nextRewards);
+    setSettings(nextSettings);
+    setViewingTaskId(null);
+    alertedStagesRef.current = {};
+
+    if (nextSettings.parentLockEnabled) {
+      setIsParentUnlocked(true);
+    }
+
+    playCelebrate(nextSettings.soundEnabled);
+    navigatePage('home');
+    showToast('✅ Backup restored!');
   };
 
   useEffect(() => {
@@ -668,7 +768,33 @@ export default function App() {
 
   return (
     <div className="app-shell simple-shell">
-      {viewingTask ? (
+      {activePage === 'export' || activePage === 'import' ? (
+        <DataTransferPage
+          mode={activePage}
+          tasks={tasks}
+          stars={stars}
+          rewards={rewards}
+          settings={settings}
+          history={liveHistory}
+          activeDateKey={activeDateKey}
+          canManage={canManage}
+          onSwitchMode={(nextMode) => {
+            playTap(settings.soundEnabled);
+            navigatePage(nextMode);
+          }}
+          onBackHome={() => {
+            playTap(settings.soundEnabled);
+            navigatePage('home');
+          }}
+          onRequireParent={() => {
+            playTap(settings.soundEnabled);
+            setPendingParentAction(() => () => {});
+            setParentModalOpen(true);
+          }}
+          onImportBackup={handleImportBackup}
+          onNotify={showToast}
+        />
+      ) : viewingTask ? (
         <SingleTaskStage
           task={viewingTask}
           nowMs={nowMs}
@@ -1002,6 +1128,14 @@ export default function App() {
           }}
           onUpdateSettings={(partial) => {
             setSettings((prev) => ({ ...prev, ...partial }));
+          }}
+          onOpenExportPage={() => {
+            playTap(settings.soundEnabled);
+            navigatePage('export');
+          }}
+          onOpenImportPage={() => {
+            playTap(settings.soundEnabled);
+            navigatePage('import');
           }}
           onResetDemo={handleResetDemo}
           onClose={() => {
